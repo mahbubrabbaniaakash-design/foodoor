@@ -2444,6 +2444,60 @@ document.addEventListener('click',async e=>{const t=e.target;
  else setTimeout(show,300)});
 setTimeout(show,1200);setInterval(show,60000);
 })();
+/* ===== Responsive layout for phones, tablets and large screens (screen only; printing is unchanged) ===== */
+(()=>{
+const s=document.createElement('style');
+s.textContent=`@media screen{
+html,body{max-width:100%;overflow-x:clip}
+main{min-width:0;flex:1}
+img,video,canvas{max-width:100%}
+input,select,textarea{max-width:100%}
+.cols>*,.grid>*,.row>*,.row2>*,.bar>*,.mkr>*,.mk,main div[style*="grid"]>*{min-width:0}
+h2,.card,.note,.sub{overflow-wrap:break-word}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wrap td{min-width:6.5em}
+.wrap td:has(>input[type=checkbox]:only-child){min-width:0}
+.wrap th{white-space:nowrap}
+.bar select{min-width:96px}
+.chart{overflow-x:auto}
+.chart>div{min-width:24px}
+}
+@media screen and (min-width:761px) and (max-width:1100px){
+nav{width:220px;flex:none}
+main{padding:22px 20px 80px}
+}
+@media screen and (max-width:760px){
+main{padding:14px 12px 90px}
+h2{font-size:23px}
+.cols{grid-template-columns:1fr!important}
+.mkr{grid-template-columns:1fr 1fr!important}
+.mk{padding:9px 8px}.mk b{font-size:clamp(13px,4vw,19px)!important;overflow-wrap:anywhere}.stat b{font-size:clamp(17px,5.4vw,24px)!important;overflow-wrap:anywhere}
+.bar>input,.bar>select{flex:1 1 140px;width:auto}
+input,select,textarea{font-size:16px!important}
+#mb{padding-top:max(12px,env(safe-area-inset-top))}
+}
+@media screen and (max-width:360px){
+.grid,.row,.row2,.mkr{grid-template-columns:1fr!important}
+.card{padding-left:14px;padding-right:14px}
+.card.wrap{padding:0}
+}
+@media screen and (pointer:coarse){
+.btn,nav button,select,input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]){min-height:42px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
+@media print{#docv .sheet{zoom:1!important;width:auto!important}}`;
+document.head.appendChild(s);
+
+/* printable documents keep their page layout and are scaled to fit a narrow screen */
+const fit=()=>{const v=document.getElementById('docv');if(!v)return;for(const p of v.querySelectorAll('.sheet')){p.style.zoom='';p.style.width='';
+ const cs=getComputedStyle(v),room=v.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),need=Math.max(p.scrollWidth,v.clientWidth<700?640:0);
+ if(need>room){p.style.width=need+'px';p.style.maxWidth='none';p.style.margin='0';p.style.zoom=(room/need).toFixed(3);p.style.marginInline='auto'}}};
+let t;const later=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{mo.disconnect();fit();watch()})};
+const mo=new MutationObserver(later),watch=()=>mo.observe(document.body,{childList:true,subtree:false});
+watch();
+const _open=docOpen;docOpen=function(...a){const r=_open(...a);later();const v=document.getElementById('docv');if(v)new MutationObserver((m,o)=>{if(!v.isConnected)return o.disconnect();later()}).observe(v,{childList:true,subtree:true});return r};
+addEventListener('resize',later);addEventListener('orientationchange',later);
+})();
 /* ===== Corporate Phone List (data and features from OFFICE HR ADMIN 2.0, in this app's own design) ===== */
 (()=>{
 const C='phonelist',SAMPLE=[];
