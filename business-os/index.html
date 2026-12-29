@@ -2926,6 +2926,25 @@ const EW={"সাদা": "White", "কালো": "Black", "লাল": "Red", 
  if(!seen||seen[0]!==D||seen[1]!==sig){seen=[D,sig];(window.__reapply||[]).forEach(f=>f());applyCfg()}return r.apply(this,arguments)}}
 render();
 })();
+</script>
+<script>
+/* ===== Favicon (browser tab and home screen icon), changeable in Settings beside the logo ===== */
+(()=>{
+const setIcon=()=>{const href=D.biz.icon||LOGO;if(document.querySelector('link[rel=icon]')?.getAttribute('href')===href)return;
+ document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]').forEach(x=>x.remove());
+ for(const rel of['icon','apple-touch-icon']){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)}};
+const card=()=>`<div class=card><b>ফেভিকন (সাইট আইকন)</b><p class=sub>ব্রাউজার ট্যাব ও ফোনের হোম স্ক্রিনে এই আইকন দেখাবে। চারকোনা (বর্গাকার) ছবি সবচেয়ে ভালো।</p><img src="${D.biz.icon||LOGO}" alt="" style="width:48px;height:48px;object-fit:contain;display:block;margin-bottom:8px"><input type=file id=favf accept="image/*,.ico" style="max-width:100%"> ${D.biz.icon?'<button class="btn alt" data-rfav=1>ডিফল্ট আইকনে ফেরান</button>':''}</div>`;
+{const v=V.set;V.set=()=>v().replace('<div class=card><b>লোগো</b>','<div class=grid style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))"><div class=card><b>লোগো</b>').replace('<div class=card><b>থিম রঙ</b>',()=>card()+'</div><div class=card><b>থিম রঙ</b>')}
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='favf'||!t.files[0])return;
+ const url=URL.createObjectURL(t.files[0]),img=new Image(),bad=()=>{URL.revokeObjectURL(url);alert('এই ছবিটি পড়া যায়নি। PNG, JPG বা ICO ফাইল দিন।')};
+ img.onload=()=>{const w=img.naturalWidth||180,h=img.naturalHeight||180,c=document.createElement('canvas');c.width=c.height=180;const s=Math.min(180/w,180/h);
+  c.getContext('2d').drawImage(img,(180-w*s)/2,(180-h*s)/2,w*s,h*s);URL.revokeObjectURL(url);D.biz.icon=c.toDataURL('image/png');save();render()};
+ img.onerror=bad;img.src=url});
+document.addEventListener('click',e=>{if(e.target.dataset?.rfav){delete D.biz.icon;save();render()}});
+Object.assign(EN,{'ফেভিকন (সাইট আইকন)':'Favicon (site icon)','ব্রাউজার ট্যাব ও ফোনের হোম স্ক্রিনে এই আইকন দেখাবে। চারকোনা (বর্গাকার) ছবি সবচেয়ে ভালো।':'This icon shows on the browser tab and the phone home screen. A square picture works best.','ডিফল্ট আইকনে ফেরান':'Restore default icon','এই ছবিটি পড়া যায়নি। PNG, JPG বা ICO ফাইল দিন।':'This picture could not be read. Use a PNG, JPG or ICO file.'});
+{const r=render;render=function(){const x=r.apply(this,arguments);setIcon();return x}}
+render();
+})();
 /* ===== Business OS cloud: sign-in, many businesses, offline-first sync ===== */
 (()=>{
 const URL_='https://vzxmipfczwnkaynhoavm.supabase.co',KEY='sb_publishable_7BUQbXBomj6mVLUWSRb2pA_NiAqA_Hm',SK='bos_cloud';
