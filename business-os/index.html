@@ -2307,9 +2307,8 @@ const want=(m,r)=>{const id='x_'+m+'_'+r.id;
  if(m==='deposit'){if(!(r.amt>0))return[];const g=r.dir==='আমরা জমা দিয়েছি',k=g?1250:2300,out=[jr(id,r.date,'জামানত: '+r.name,g?k:1000,g?1000:k,r.amt)];if(r.ret)out.push(jr(id+'_ret',r.ret,'জামানত ফেরত: '+r.name,g?1000:k,g?k:1000,r.amt));return out}
  if(m==='rental'){const out=[];if(r.dep>0){out.push(jr(id+'_dep',r.date,'ভাড়ার জামানত: '+r.name,1000,2300,r.dep));if(r.ret)out.push(jr(id+'_depret',r.ret,'ভাড়ার জামানত ফেরত: '+r.name,2300,1000,r.dep))}
   if(r.ret&&r.ret>=r.date){const a=Math.max(1,Math.round((new Date(r.ret)-new Date(r.date))/864e5))*(r.cost||0);if(a>0)out.push(jr(id,r.ret,'যন্ত্রপাতি ভাড়া: '+r.name,1000,4200,a))}return out}
- if(window.__fcw?.[m])return window.__fcw[m](r,id,jr,payK,ex);
  return[]};
-const SRC=['installment','instpay','commission','daylabor','codpay','scrapsale','hawlat','capital','donation','meal','deposit','rental','foodorder','tiffinpay','tablebook','catering','cartday','customorder','artisan','consign','alteration'];
+const SRC=['installment','instpay','commission','daylabor','codpay','scrapsale','hawlat','capital','donation','meal','deposit','rental'];
 const sig=w=>JSON.stringify(w.keep?{...w.rec,date:''}:w.rec);
 const state=(m,r)=>{const W=want(m,r);if(!W.length)return'none';if(W.every(w=>posted(w.t,w.id)?.sig===sig(w)))return'done';return W.some(w=>posted(w.t,w.id))?'changed':'new'};
 const post=(m,r)=>{for(const w of want(m,r)){const old=posted(w.t,w.id);if(old?.sig===sig(w))continue;const before=D.items[w.t][w.id],rec={...w.rec,id:w.id,sig:sig(w)};if(w.keep&&old)rec.date=old.date;
@@ -2445,61 +2444,6 @@ document.addEventListener('click',async e=>{const t=e.target;
  else setTimeout(show,300)});
 setTimeout(show,1200);setInterval(show,60000);
 })();
-/* ===== Responsive layout for phones, tablets and large screens (screen only; printing is unchanged) ===== */
-(()=>{
-const s=document.createElement('style');
-s.textContent=`@media screen{
-html,body{max-width:100%;overflow-x:clip}
-main{min-width:0;flex:1}
-img,video,canvas{max-width:100%}
-input,select,textarea{max-width:100%}
-.cols>*,.grid>*,.row>*,.row2>*,.bar>*,.mkr>*,.mk,main div[style*="grid"]>*{min-width:0}
-h2,.card,.note,.sub{overflow-wrap:break-word}
-.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.wrap td{min-width:6.5em}
-.wrap td:has(>input[type=checkbox]:only-child){min-width:0}
-.wrap th{white-space:nowrap}
-.bar select{min-width:96px}
-.chart{overflow-x:auto}
-.chart>div{min-width:24px}
-}
-@media screen and (min-width:761px) and (max-width:1100px){
-nav{width:220px;flex:none}
-main{padding:22px 20px 80px}
-}
-@media screen and (max-width:760px){
-main{padding:14px 12px 90px}
-h2{font-size:23px}
-.cols{grid-template-columns:1fr!important}
-.mkr{grid-template-columns:1fr 1fr!important}
-form.row textarea,form[data-f] textarea{width:100%}form.row>div:has(textarea){grid-column:1/-1}
-.mk{padding:9px 8px}.mk b{font-size:clamp(13px,4vw,19px)!important;overflow-wrap:anywhere}.stat b{font-size:clamp(17px,5.4vw,24px)!important;overflow-wrap:anywhere}
-.bar>input,.bar>select{flex:1 1 140px;width:auto}
-input,select,textarea{font-size:16px!important}
-#mb{padding-top:max(12px,env(safe-area-inset-top))}
-}
-@media screen and (max-width:360px){
-.grid,.row,.row2,.mkr{grid-template-columns:1fr!important}
-.card{padding-left:14px;padding-right:14px}
-.card.wrap{padding:0}
-}
-@media screen and (pointer:coarse){
-.btn,nav button,select,input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]){min-height:42px}
-input[type=checkbox],input[type=radio]{width:20px;height:20px}
-}
-@media print{#docv .sheet{zoom:1!important;width:auto!important}}`;
-document.head.appendChild(s);
-
-/* printable documents keep their page layout and are scaled to fit a narrow screen */
-const fit=()=>{const v=document.getElementById('docv');if(!v)return;for(const p of v.querySelectorAll('.sheet')){p.style.zoom='';p.style.width='';
- const cs=getComputedStyle(v),room=v.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),need=Math.max(p.scrollWidth,v.clientWidth<700?640:0);
- if(need>room){p.style.width=need+'px';p.style.maxWidth='none';p.style.margin='0';p.style.zoom=(room/need).toFixed(3);p.style.marginInline='auto'}}};
-let t;const later=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{mo.disconnect();fit();watch()})};
-const mo=new MutationObserver(later),watch=()=>mo.observe(document.body,{childList:true,subtree:false});
-watch();
-const _open=docOpen;docOpen=function(...a){const r=_open(...a);later();const v=document.getElementById('docv');if(v)new MutationObserver((m,o)=>{if(!v.isConnected)return o.disconnect();later()}).observe(v,{childList:true,subtree:true});return r};
-addEventListener('resize',later);addEventListener('orientationchange',later);
-})();
 /* ===== Corporate Phone List (data and features from OFFICE HR ADMIN 2.0, in this app's own design) ===== */
 (()=>{
 const C='phonelist',SAMPLE=[];
@@ -2573,149 +2517,413 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-phe],[da
 for(const nav of[NAVG,window.NAVALL||[]]){const g=nav.find(g=>g[0]==='মানব সম্পদ');if(g&&!g[1].some(x=>x[0]===C))g[1].splice(g[1].findIndex(x=>x[0]==='phones')+1,0,[C,'📞','Corporate Phone List'])}
 render();
 })();
-/* ===== Food, Craft and Fashion business modules ===== */
+</script><style id=food-rwd>
+main{min-width:0;max-width:100%}img,canvas,video{max-width:100%}main .card{min-width:0;overflow-x:auto}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:10px}
+.fg button{text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.fg img{width:100%;height:80px;object-fit:cover;border-radius:6px}
+.fk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;align-items:start}
+.fsc{overflow-x:auto}
+@media(max-width:900px){main .cols{grid-template-columns:1fr!important}main>table{display:block;overflow-x:auto}}
+@media(max-width:760px){
+ nav{max-height:calc(100dvh - 48px);overflow-y:auto}body.nvo nav{position:sticky;top:44px;z-index:8}
+ input,select,textarea{font-size:16px!important}.btn,nav button{min-height:40px}
+ main{padding:12px!important;padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+ .bar input,.bar select{max-width:100%!important;flex:1 1 140px}td,th{padding-left:8px!important;padding-right:8px!important}}
+@media(max-width:560px){main div[style*="grid-template-columns"]{grid-template-columns:1fr!important}main form.row{grid-template-columns:1fr!important}.acts{flex-wrap:wrap}}
+@media screen and (max-width:700px){#docv .sheet{max-width:100%;overflow-x:auto}.dtool{flex-wrap:wrap}}
+@media(min-width:1600px){main{font-size:15px}}
+</style>
+<script>
 (()=>{
-const YES=['বাকি','পরিশোধিত'],PM=['Cash','bKash','Nagad','Rocket','Bank','Card'];
-const f=(k,l,t='text',r=0,o)=>o?[k,l,t,r,o]:[k,l,t,r];
-const sel=(k,l,o)=>[k,l,'sel',0,o];
-const NEW={
- foodmenu:['দৈনিক মেনু',[f('name','খাবারের নাম','text',1),f('date','তারিখ','date',1),sel('meal','বেলা',['সারাদিন','সকালের নাস্তা','দুপুর','বিকালের নাস্তা','রাত']),f('fcprice','দাম','number',1),f('qty','তৈরি (পরিবেশন)','number',1),f('soldq','বিক্রি হয়েছে','number'),f('wasteq','নষ্ট / বাদ','number'),f('note','নোট')]],
- foodorder:['খাবারের অর্ডার (KOT)',[f('no','অর্ডার নং'),f('date','তারিখ','date',1),f('time','কখন লাগবে (সময়)'),f('name','গ্রাহকের নাম','text',1),f('phone','ফোন'),sel('otype','অর্ডারের ধরন',['পার্সেল / টেকঅ্যাওয়ে','ডাইন-ইন','হোম ডেলিভারি','Foodpanda','Pathao Food','Facebook / WhatsApp']),f('table','টেবিল নং'),f('addr','ডেলিভারি ঠিকানা'),f('items','অর্ডারের খাবার (প্রতি লাইনে একটি)','area',1),f('amt','মোট টাকা','number',1),f('fcfee','প্ল্যাটফর্ম কমিশন','number'),sel('pst','পেমেন্ট',YES),sel('pm','মাধ্যম',PM),sel('st','অবস্থা',['নতুন','রান্না হচ্ছে','প্রস্তুত','সম্পন্ন','বাতিল'])]],
- tiffin:['টিফিন / মিল সাবস্ক্রিপশন',[f('name','গ্রাহকের নাম','text',1),f('phone','ফোন'),f('addr','ঠিকানা'),sel('plan','প্যাকেজ',['দুপুর','রাত','দুপুর + রাত','৩ বেলা']),f('perday','দিনে কয়টি মিল','number',1),f('fcrate','প্রতি মিলের দাম','number',1),f('date','শুরু','date',1),f('until','শেষ','dateo'),sel('st','অবস্থা',['চলছে','বিরতি','বন্ধ']),f('note','নোট (ঝাল কম, অ্যালার্জি ইত্যাদি)')]],
- tiffinlog:['দৈনিক মিল ডেলিভারি',[f('sub','গ্রাহক','ref:tiffin',1),f('date','তারিখ','date',1),f('qty','মিল সংখ্যা','number',1),f('note','নোট')]],
- tiffinpay:['মিল বিল আদায়',[f('sub','গ্রাহক','ref:tiffin',1),f('date','তারিখ','date',1),f('amt','টাকা','number',1),sel('pm','মাধ্যম',PM),f('note','নোট')]],
- tablebook:['টেবিল বুকিং',[f('name','গ্রাহকের নাম','text',1),f('phone','ফোন','text',1),f('date','তারিখ','date',1),f('time','সময়','text',1),f('persons','কতজন','number',1),f('table','টেবিল নং'),f('fcadv','অগ্রিম','number'),sel('pm','মাধ্যম',PM),sel('st','অবস্থা',['বুকড','এসেছেন','আসেননি','বাতিল']),f('note','নোট')]],
- catering:['ক্যাটারিং / ইভেন্ট অর্ডার',[f('name','গ্রাহকের নাম','text',1),f('phone','ফোন','text',1),f('date','বুকিংয়ের তারিখ','date',1),f('edate','অনুষ্ঠানের তারিখ','dateo'),f('venue','স্থান'),f('persons','কতজন','number',1),f('menu','মেনু','area'),f('fcrate','জনপ্রতি দাম','number',1),f('extra','অন্যান্য চার্জ','number'),f('disc','ছাড় (টাকা)','number'),f('fcadv','অগ্রিম','number'),f('fcbal','পরে পাওয়া','number'),f('baldate','পরের টাকা পাওয়ার তারিখ','dateo'),sel('pm','মাধ্যম',PM),sel('st','অবস্থা',['নিশ্চিত','আলোচনা চলছে','সম্পন্ন','বাতিল'])]],
- cartday:['ফুড কার্ট দৈনিক হিসাব',[f('name','কার্ট / স্পট','text',1),f('date','তারিখ','date',1),f('eid','বিক্রেতা','ref:employees'),f('open','শুরুর ক্যাশ','number'),f('fccash','নগদ বিক্রয়','number',1),f('fcdig','বিকাশ / নগদ (মোবাইল) বিক্রয়','number'),f('fcexp','দিনের খরচ (নগদ থেকে)','number'),f('close','দিন শেষে গোনা ক্যাশ','number'),f('note','নোট')]],
- recipe:['রেসিপি কার্ড',[f('name','খাবারের নাম','text',1),f('cat','ধরন'),f('yield','কয়জনের / কয় পিস'),f('time','সময় লাগে'),f('ingr','উপকরণ ও পরিমাণ','area',1),f('method','প্রস্তুত প্রণালী','area'),f('img','ছবি','img')]],
- hygiene:['রান্নাঘর পরিচ্ছন্নতা ও তাপমাত্রা',[f('name','এলাকা / ফ্রিজ','text',1),f('date','তারিখ','date',1),f('time','সময়'),f('temp','তাপমাত্রা (°C)'),sel('st','অবস্থা',['ঠিক আছে','ব্যবস্থা দরকার']),f('eid','যিনি দেখেছেন','ref:employees'),f('note','নোট')]],
- wastage:['খাবার অপচয়',[f('name','কী নষ্ট হলো','text',1),f('date','তারিখ','date',1),f('qty','পরিমাণ','number',1),f('unit','একক'),f('fcloss','আনুমানিক ক্ষতি','number'),sel('reason','কারণ',['বেশি রান্না','মেয়াদ শেষ','পচে গেছে','পুড়ে গেছে','অর্ডার বাতিল','অন্যান্য']),f('note','নোট')]],
- customorder:['কাস্টম অর্ডার',[f('no','অর্ডার নং'),f('date','অর্ডারের তারিখ','date',1),f('name','গ্রাহকের নাম','text',1),f('phone','ফোন'),sel('kind','কাজের ধরন',['হস্তশিল্প','পোশাক সেলাই','ডিজাইনার পোশাক','উপহার / পার্সোনালাইজড','অন্যান্য']),f('title','কী বানাতে হবে','text',1),f('design','ডিজাইনের বিবরণ','area'),f('material','উপাদান / কাপড়'),f('size','সাইজ / মাপ'),f('color','রং'),f('qty','পরিমাণ','number',1),f('amt','মোট দাম','number',1),f('fcadv','অগ্রিম','number'),f('fcbal','পরে পাওয়া','number'),f('baldate','পরের টাকা পাওয়ার তারিখ','dateo'),sel('pm','মাধ্যম',PM),f('due','ডেলিভারির তারিখ','dateo'),f('eid','কারিগর / টেইলর','ref:employees'),sel('st','অবস্থা',['অর্ডার নেওয়া','ডিজাইন অনুমোদন','কাটিং','তৈরি / সেলাই','ফিনিশিং','প্রস্তুত','সম্পন্ন','বাতিল']),f('img','নমুনা ছবি','img')]],
- designlib:['ডিজাইন লাইব্রেরি',[f('name','ডিজাইন কোড / নাম','text',1),f('cat','ক্যাটাগরি'),f('col','কালেকশন','ref:collection'),f('material','উপাদান / কাপড়'),f('fcprice','বিক্রয়মূল্য','number'),sel('st','অবস্থা',['আইডিয়া','নমুনা তৈরি','বিক্রিতে আছে','বন্ধ']),f('note','নোট'),f('img','ছবি','img')]],
- artisan:['কারিগরের কাজ ও মজুরি',[f('name','কারিগরের নাম','text',1),f('date','তারিখ','date',1),f('title','কাজ / পণ্য','text',1),f('qty','দেওয়া হলো (পিস)','number',1),f('got','জমা পাওয়া (পিস)','number'),f('rej','বাতিল (পিস)','number'),f('fcrate','পিস প্রতি মজুরি','number',1),f('fcpaid','মজুরি দেওয়া হলো','number'),sel('pm','মাধ্যম',PM),f('due','জমার তারিখ','dateo'),f('note','নোট')]],
- consign:['শো-রুম / মেলায় দেওয়া মাল',[f('name','দোকান / মেলা','text',1),f('phone','ফোন'),f('date','তারিখ','date',1),f('title','পণ্য','text',1),f('qty','দেওয়া হলো','number',1),f('fcprice','একক দাম','number',1),f('soldq','বিক্রি হয়েছে','number'),f('retq','ফেরত এসেছে','number'),f('com','কমিশন %','number'),f('fcrecv','টাকা পেয়েছি','number'),sel('pm','মাধ্যম',PM),f('note','নোট')]],
- measure:['গ্রাহকের মাপ',[f('name','গ্রাহকের নাম','text',1),f('phone','ফোন'),f('date','তারিখ','date',1),sel('garment','পোশাক',['সালোয়ার কামিজ','ব্লাউজ','পাঞ্জাবি','শার্ট','প্যান্ট','কুর্তি','লেহেঙ্গা','বোরখা / আবায়া','বাচ্চাদের পোশাক','অন্যান্য']),sel('unit','একক',['ইঞ্চি','সেমি']),f('mlen','লম্বা'),f('chest','বুক'),f('waist','কোমর'),f('hip','হিপ'),f('shoulder','কাঁধ'),f('sleeve','হাতা'),f('neck','গলা'),f('inseam','মুহুরি / ঘের'),f('note','বিশেষ নির্দেশনা')]],
- variant:['সাইজ ও রঙের স্টক',[f('pid','পণ্য','ref:products',1),sel('size','সাইজ',['Free','XS','S','M','L','XL','XXL','3XL','36','38','40','42','44','46']),f('color','রং','text',1),f('qty','মোট এসেছে','number',1),f('soldq','বিক্রি হয়েছে','number'),f('note','নোট')]],
- alteration:['অল্টারেশন / মেরামত',[f('name','গ্রাহকের নাম','text',1),f('phone','ফোন'),f('date','জমার তারিখ','date',1),f('title','কোন জিনিস','text',1),f('issue','কী ঠিক করতে হবে','text',1),f('due','ফেরতের তারিখ','dateo'),f('amt','চার্জ','number'),sel('pst','পেমেন্ট',YES),sel('pm','মাধ্যম',PM),sel('st','অবস্থা',['জমা নেওয়া','কাজ চলছে','প্রস্তুত','সম্পন্ন','বাতিল'])]],
- collection:['কালেকশন / সিজন',[f('name','কালেকশনের নাম','text',1),sel('season','উপলক্ষ',['ঈদ','পূজা','পহেলা বৈশাখ','শীত','গ্রীষ্ম','বিয়ের মৌসুম','অন্যান্য']),f('date','প্রকাশের তারিখ','date',1),f('budget','বাজেট','number'),sel('st','অবস্থা',['পরিকল্পনা','তৈরি হচ্ছে','প্রকাশিত','শেষ']),f('note','নোট')]]
-};
-const K=Object.keys(NEW);
-for(const k of K){MODS[k]={l:NEW[k][0],f:NEW[k][1]};if(!KEYS.includes(k))KEYS.push(k)}
-const ensure=()=>K.forEach(k=>D.items[k]??={});ensure();
-for(const k of['fcprice','fcrate','fcadv','fcbal','fccash','fcdig','fcexp','fcfee','fcpaid','fcrecv','fcloss','budget'])if(!MONEY.includes(k))MONEY.push(k);
+const OUT=['হোম কিচেন','রেস্টুরেন্ট','ফুড কার্ট'],TYP=['ডাইন-ইন','টেকঅ্যাওয়ে','ডেলিভারি','প্রি-অর্ডার'],ST=['নতুন','রান্না হচ্ছে','রেডি','সম্পন্ন','বাতিল'],PM=['Cash','bKash','Nagad','Rocket','Card','Bank','বাকি'],UN=['কেজি','গ্রাম','লিটার','মিলি','পিস','প্যাকেট','ডজন'],YN=['হ্যাঁ','না'];
+const S=(k,l,o)=>[k,l,'sel',0,o],N=(k,l)=>[k,l,'number'],T=(k,l,r)=>[k,l,'text',r?1:0],DT=(k,l)=>[k,l,'date',1];
+const M={
+forder:['ফুড অর্ডার রেকর্ড',[T('no','অর্ডার নং'),DT('date','তারিখ'),S('type','ধরন',TYP),N('total','মোট'),S('st','অবস্থা',ST)]],
+fmenu:['খাবারের মেনু',[T('name','খাবারের নাম',1),S('outlet','আউটলেট',['সব',...OUT]),S('cat','ক্যাটাগরি',['মেইন','স্ন্যাকস','ফাস্ট ফুড','পানীয়','ডেজার্ট','সেট মেনু','টিফিন']),N('price','বিক্রয়মূল্য'),S('avail','পাওয়া যাচ্ছে',YN),N('prep','তৈরির সময় (মিনিট)'),S('veg','ধরন',['নন-ভেজ','ভেজ']),T('allergy','অ্যালার্জেন'),['img','ছবি','img']]],
+fing:['কাঁচামাল / উপকরণ',[T('name','উপকরণ',1),S('unit','একক',UN),N('open','প্রারম্ভিক স্টক'),N('cost','একক মূল্য'),N('min','ন্যূনতম স্টক')]],
+frec:['রেসিপি (প্রতি পরিবেশন)',[['mid','খাবার','ref:fmenu',1],['iid','উপকরণ','ref:fing',1],N('qty','পরিমাণ (উপকরণের এককে)')]],
+fbuy:['বাজার / কাঁচামাল ক্রয়',[DT('date','তারিখ'),['iid','উপকরণ','ref:fing',1],N('qty','পরিমাণ'),N('cost','একক মূল্য'),S('pm','পেমেন্ট',PM),T('shop','দোকান / সরবরাহকারী')]],
+fwaste:['অপচয় / নষ্ট',[DT('date','তারিখ'),['iid','উপকরণ','ref:fing',1],N('qty','পরিমাণ'),T('reason','কারণ')]],
+ftable:['রেস্টুরেন্ট টেবিল ও রিজার্ভেশন',[T('name','টেবিল নং/নাম',1),N('seat','আসন'),S('st','অবস্থা',['খালি','ব্যস্ত','রিজার্ভড','পরিষ্কার চলছে']),T('guest','রিজার্ভেশন (নাম/ফোন)'),['rdate','রিজার্ভের তারিখ','dateo'],T('time','সময়')]],
+ftiffin:['টিফিন / মিল সাবস্ক্রিপশন',[T('name','গ্রাহকের নাম',1),T('phone','ফোন'),T('addr','ঠিকানা'),S('meal','বেলা',['দুপুর','রাত','সকাল','দুপুর + রাত']),N('meals','মোট মিল'),N('done','দেওয়া হয়েছে'),N('rate','প্রতি মিল মূল্য'),N('paid','জমা'),DT('date','শুরুর তারিখ'),S('st','অবস্থা',['চালু','বিরতি','শেষ'])]],
+fcart:['ফুড কার্ট দৈনিক হিসাব',[DT('date','তারিখ'),T('name','কার্ট / লোকেশন',1),T('staff','দায়িত্বে'),N('opening','শুরুর ক্যাশ'),N('closing','শেষের ক্যাশ'),N('gas','গ্যাস/জ্বালানি'),N('rent','জায়গার ভাড়া/টোল'),N('other','অন্যান্য খরচ'),T('note','নোট')]],
+fclean:['হাইজিন চেকলিস্ট',[DT('date','তারিখ'),S('outlet','আউটলেট',OUT),S('kitchen','কিচেন পরিষ্কার',YN),S('water','নিরাপদ পানি',YN),S('staff','হাতধোয়া/গ্লাভস/ক্যাপ',YN),S('fridge','ফ্রিজ তাপমাত্রা ঠিক',YN),S('bin','ময়লা অপসারণ',YN),T('by','যাচাই করেছেন')]],
+flic:['লাইসেন্স ও অনুমতি',[T('name','লাইসেন্সের নাম (ট্রেড, ফুড সেফটি…)',1),T('num','নম্বর'),S('outlet','আউটলেট',OUT),DT('date','ইস্যু তারিখ'),['exp','মেয়াদ শেষ','dateo'],N('fee','ফি')]]};
+for(const[k,[l,f]]of Object.entries(M)){MODS[k]={l,f};if(!KEYS.includes(k))KEYS.push(k);D.items[k]??={}}
+const R=c=>Object.values(D.items[c]).filter(r=>!r.del),add=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),ok=()=>R('forder').filter(o=>o.st!=='বাতিল');
+const icost=i=>{const b=R('fbuy').filter(x=>x.iid===i),q=add(b,x=>x.qty);return q?add(b,x=>x.qty*x.cost)/q:+D.items.fing[i]?.cost||0};
+const istock=i=>+((+D.items.fing[i]?.open||0)+add(R('fbuy').filter(x=>x.iid===i),x=>x.qty)-add(ok(),o=>o.use?.[i])-add(R('fwaste').filter(x=>x.iid===i),x=>x.qty)).toFixed(3);
+const mcost=m=>add(R('frec').filter(x=>x.mid===m),x=>x.qty*icost(x.iid));
+EX.fing=[['বর্তমান স্টক',r=>`<span class="${istock(r.id)<=(r.min||0)?'bad':''}">${istock(r.id)} ${esc(r.unit)}</span>`],['গড় মূল্য',r=>fmt(icost(r.id))]];
+EX.fmenu=[['রেসিপি খরচ',r=>fmt(mcost(r.id))],['ফুড কস্ট %',r=>r.price&&mcost(r.id)?(mcost(r.id)/r.price*100).toFixed(1)+'%':'—']];
+EX.ftiffin=[['বাকি মিল',r=>(r.meals||0)-(r.done||0)],['বকেয়া',r=>fmt((r.meals||0)*(r.rate||0)-(r.paid||0))],['আজকের মিল',r=>r.st==='চালু'&&(r.done||0)<(r.meals||0)?`<button class="btn alt" data-fd="meal|${r.id}">+১ দিলাম</button>`:'—']];
+EX.fcart=[['দিনের বিক্রি (ক্যাশ হিসাবে)',r=>fmt((r.closing||0)-(r.opening||0)+(r.gas||0)+(r.rent||0)+(r.other||0))]];
+EX.flic=[['স্ট্যাটাস',r=>{if(!r.exp)return'—';const d=Math.ceil((new Date(r.exp)-new Date(today()))/864e5);return d<0?'<span class="pill b">মেয়াদোত্তীর্ণ</span>':d<=30?`<span class="pill y">${d} দিন বাকি</span>`:'<span class="pill g">ঠিক আছে</span>'}]];
+let cart={},fo={outlet:OUT[0],type:TYP[1],pm:'Cash'},mq='';
+const opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const inpF=(k,l,t='text')=>`<div><label>${l}</label><input data-fo=${k} type=${t} value="${esc(fo[k]||'')}"></div>`,selF=(k,l,a)=>`<div><label>${l}</label><select data-fo=${k}>${opt(a,fo[k])}</select></div>`;
+let pick={},note={},rr={from:today().slice(0,8)+'01',to:today()};
+const cf=()=>D.items.fcfg.main||{},opts=m=>String(D.items.fmenu[m]?.opts||'').split(',').map(x=>{const[n,p]=x.split(':');return{n:n.trim(),p:+p||0}}).filter(x=>x.n);
+let seq=0;const mid=k=>k.split('~')[0],chosen=k=>opts(mid(k)).filter((o,n)=>pick[k]?.[n]),price=k=>(+D.items.fmenu[mid(k)]?.price||0)+add(chosen(k),o=>o.p);
+const aoUse=(k,q,use)=>R('faddon').filter(a=>a.mid===mid(k)&&chosen(k).some(o=>o.n.toLowerCase()===String(a.name).trim().toLowerCase())).forEach(a=>use[a.iid]=(use[a.iid]||0)+a.qty*q);
+const sub=()=>add(Object.entries(cart),([i,q])=>q*price(i)),calc=()=>{const n=Math.max(0,sub()-(+fo.disc||0)),svc=fo.type===TYP[0]?Math.round(n*(+cf().svc||0))/100:0,vat=Math.round((n+svc)*(+cf().vat||0))/100;return{svc,vat,total:Math.round((n+svc+vat+(+fo.dc||0))*100)/100}},tot=()=>calc().total;
+V.forder=()=>{const items=R('fmenu').filter(m=>m.avail!=='না'&&(m.outlet==='সব'||m.outlet===fo.outlet)&&m.name.toLowerCase().includes(mq.toLowerCase())),lines=Object.entries(cart);
+return`<h2>ফুড অর্ডার</h2><div class=card><div class=row2>${selF('outlet','আউটলেট',OUT)}${selF('type','অর্ডারের ধরন',TYP)}${selF('pm','পেমেন্ট',PM)}${selF('plat','প্ল্যাটফর্ম',['',...(MODS.fplat?.f.find(f=>f[0]==='name')[4]||[])])}${inpF('tbl','টেবিল')}${inpF('cust','গ্রাহক')}${inpF('phone','ফোন','tel')}${inpF('addr','ঠিকানা')}${inpF('rider','ডেলিভারি রাইডার')}${inpF('note','অর্ডার নোট')}${inpF('dc','ডেলিভারি চার্জ','number')}${inpF('disc','ছাড় (টাকা)','number')}</div></div>
+<div class=card><b>মেনু</b><div class=bar><input data-fo=_q placeholder="খাবার খুঁজুন…" value="${esc(mq)}"></div><div class=fg>${items.map(m=>`<button data-fd="add|${m.id}">${m.img?`<img src="${m.img}" alt="">`:''}<b>${esc(m.name)}</b><br>${fmt(m.price)}</button>`).join('')||'<span>আগে "খাবারের মেনু" থেকে খাবার যোগ করুন।</span>'}</div></div>
+<div class=card><b>কার্ট</b><table>${lines.map(([i,q])=>`<tr><td>${esc(D.items.fmenu[mid(i)]?.name)}<div>${opts(mid(i)).map((o,k)=>`<label class=ck><input type=checkbox data-pk="${i}|${k}" ${pick[i]?.[k]?'checked':''}> ${esc(o.n)} +${fmt(o.p)}</label>`).join('')}</div><input data-nt="${i}" placeholder="আইটেম নোট" value="${esc(note[i]||'')}"></td><td style="white-space:nowrap"><button class="btn alt" data-fd="dec|${i}">−</button> ${q} <button class="btn alt" data-fd="add|${i}">+</button></td><td>${fmt(q*price(i))}</td></tr>`).join('')||'<tr><td>কার্ট খালি</td></tr>'}</table><div>VAT ${+cf().vat||0}% • সার্ভিস চার্জ ${+cf().svc||0}%</div><h3 id=ftot>মোট: ${fmt(tot())}</h3><button class=btn data-fd="place|">অর্ডার নিন</button></div>`};
+const ordCard=o=>`<div class=card><b>${esc(o.no)}</b> <span class="pill i">${esc(o.type)}</span><div>${esc(o.outlet)} ${o.tbl?'• টেবিল '+esc(o.tbl):''} ${esc(o.cust||'')} ${esc(o.phone||'')}<br>${esc(o.addr||'')}</div><ul>${(o.items||[]).map(x=>`<li>${esc(x.n)} × ${x.q}${x.x?' <b>('+esc(x.x)+')</b>':''}</li>`).join('')}</ul>${o.note?'<div><b>'+esc(o.note)+'</b></div>':''}${o.rider?'<div>রাইডার: '+esc(o.rider)+'</div>':''}${o.at&&ST.indexOf(o.st)<3?'<div>'+Math.floor((Date.now()-o.at)/6e4)+' মিনিট</div>':''}<b>${fmt(o.total)}</b> (${esc(o.pm)})<div class=qa style="margin-top:8px">${ST.indexOf(o.st)<3?`<button class=btn data-fd="next|${o.id}">${ST[ST.indexOf(o.st)+1]} ➜</button><button class="btn alt" data-fd="cancel|${o.id}">বাতিল</button>`:''}${o.pm==='বাকি'&&!o.plat&&o.st!=='বাতিল'?`<button class="btn alt" data-fd="pay|${o.id}">টাকা পেলাম</button>`:''}<button class="btn alt" data-fd="print|${o.id}">রসিদ</button></div></div>`;
+V.fkot=()=>{const a=R('forder').sort((x,y)=>(y.u||0)-(x.u||0));return`<h2>কিচেন ডিসপ্লে (KOT)</h2><div class=fk>${ST.slice(0,3).map(s=>`<div><h3>${s} (${a.filter(o=>o.st===s).length})</h3>${a.filter(o=>o.st===s).map(ordCard).join('')}</div>`).join('')}</div><h3>সাম্প্রতিক সম্পন্ন / বাতিল</h3><div class=fk>${a.filter(o=>ST.indexOf(o.st)>2).slice(0,12).map(ordCard).join('')}</div>`};
+V.fdash=()=>{const t=ok().filter(o=>o.date===today()),m=today().slice(0,7),mo=ok().filter(o=>o.date.startsWith(m)),rev=add(mo,o=>o.total),cg=add(mo,o=>o.cost),low=R('fing').filter(i=>istock(i.id)<=(i.min||0)),card=(l,v)=>`<div class=card><div>${l}</div><h2>${v}</h2></div>`;
+return`<h2>ফুড ড্যাশবোর্ড</h2><div class=fg>${card('আজকের বিক্রি',fmt(add(t,o=>o.total)))}${card('আজকের অর্ডার',t.length)}${card('এই মাসের বিক্রি',fmt(rev))}${card('মাসের ফুড কস্ট %',rev?(cg/rev*100).toFixed(1)+'%':'—')}</div>
+<div class=card><b>আউটলেট অনুযায়ী (এই মাস)</b><table>${OUT.map(x=>`<tr><td>${x}</td><td>${fmt(add(mo.filter(o=>o.outlet===x),o=>o.total))}</td></tr>`).join('')}</table></div>
+<div class=card><b>কম স্টক উপকরণ</b><div>${low.map(i=>`<span class="pill b">${esc(i.name)}: ${istock(i.id)} ${esc(i.unit)}</span>`).join(' ')||'সব ঠিক আছে'}</div></div>`};
+function place(){const L=Object.entries(cart);if(!L.length)return alert('কার্ট খালি।');if(fo.pm==='বাকি'&&!fo.cust)return alert('বাকিতে দিলে গ্রাহকের নাম লিখুন।');
+ if(fo.plat){fo.pm='বাকি';fo.cust=fo.cust||fo.plat}
+ const use={};L.forEach(([m,q])=>{R('frec').filter(x=>x.mid===mid(m)).forEach(x=>use[x.iid]=(use[x.iid]||0)+x.qty*q);aoUse(m,q,use)});
+ const short=Object.keys(use).filter(i=>istock(i)<use[i]).map(i=>D.items.fing[i]?.name);if(short.length&&!confirm('উপকরণ কম: '+short.join(', ')+'। তবুও অর্ডার নেবেন?'))return;
+ put('forder',{...fo,no:'FO-'+uid().slice(0,6).toUpperCase(),date:today(),items:L.map(([i,q])=>({n:D.items.fmenu[mid(i)].name,q,p:price(i),x:[...chosen(i).map(o=>o.n),note[i]].filter(Boolean).join(', ')})),...calc(),use,cost:Object.entries(use).reduce((t,[i,q])=>t+q*icost(i),0),st:ST[0],at:Date.now()});
+ cart={};pick={};note={};fo={outlet:fo.outlet,type:fo.type,pm:'Cash',dc:cf().dc||''};view='fkot';render()}
+function receipt(o){const w=window.open('','_blank');if(!w)return alert('পপ-আপ অনুমতি দিন।');w.document.write(`<meta charset=utf-8><meta name=viewport content="width=device-width"><title>${esc(o.no)}</title><body style="font:13px sans-serif;max-width:${cf().paper==='58mm'?200:300}px;margin:auto"><h3 style="text-align:center">${esc(D.biz.name)}</h3><p style="text-align:center">${esc(cf().head||'')}</p><p>${esc(o.no)}<br>${esc(o.date)} • ${esc(o.type)}<br>${esc(o.cust||'')} ${esc(o.tbl||'')}</p><table width=100%>${(o.items||[]).map(x=>`<tr><td>${esc(x.n)} × ${x.q}<br><small>${esc(x.x||'')}</small></td><td align=right>${fmt(x.q*x.p)}</td></tr>`).join('')}</table><hr><p>VAT: ${fmt(o.vat)}<br>সার্ভিস চার্জ: ${fmt(o.svc)}<br>ডেলিভারি: ${fmt(o.dc)}<br>ছাড়: ${fmt(o.disc)}<br><b>মোট: ${fmt(o.total)}</b> (${esc(o.pm)})</p><p style="text-align:center">${esc(cf().foot||'')}</p>`);w.document.close();w.print()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fd]');if(!b)return;const[a,id]=b.dataset.fd.split('|'),o=D.items.forder[id];
+ if(a==='add'){const k=id.includes('~')?id:opts(id).length?id+'~'+(++seq):id+'~0';cart[k]=(cart[k]||0)+1;render()}if(a==='dec'){if(--cart[id]<1)delete cart[id];render()}if(a==='place')place();
+ if(a==='next'){put('forder',{...o,st:ST[ST.indexOf(o.st)+1]});render()}if(a==='cancel'&&confirm('অর্ডার বাতিল করবেন?')){put('forder',{...o,st:'বাতিল'});render()}
+ if(a==='pay'){const m=prompt('পেমেন্ট মাধ্যম (Cash/bKash/Nagad/Bank)','Cash');if(PM.includes(m)&&m!=='বাকি'){put('forder',{...o,pm:m});render()}}
+ if(a==='print')receipt(o);if(a==='meal'){const r=D.items.ftiffin[id];put('ftiffin',{...r,done:(r.done||0)+1});render()}});
+document.addEventListener('input',e=>{const k=e.target.dataset.fo;if(!k)return;if(k==='_q'){mq=e.target.value;render();const i=$('[data-fo=_q]');i.focus();i.setSelectionRange(mq.length,mq.length);return}fo[k]=e.target.value;if(k==='outlet'){cart={};render()}else if($('#ftot'))$('#ftot').textContent='মোট: '+fmt(tot())});
+const base=lines;lines=function(){const L=base(),pay=m=>m==='বাকি'?null:['bKash','Nagad','Rocket'].includes(m)?1010:['Bank','Card'].includes(m)?1020:1000,j=(d,src,id,memo,dr,cr,a)=>{a=Math.round((a||0)*100)/100;if(a>0)L.push({d,src,id,memo,dr,cr,a})};
+ ok().forEach(o=>{j(o.date,'ফুড বিক্রয়',o.id,o.no,pay(o.pm)||1100,4000,o.total-(o.vat||0));j(o.date,'ফুড VAT',o.id,o.no,pay(o.pm)||1100,2100,o.vat);j(o.date,'ফুড COGS',o.id,o.no,5000,1300,o.cost)});
+ R('fing').forEach(i=>j((i.u?new Date(i.u).toISOString():today()).slice(0,10),'উপকরণ ওপেনিং',i.id,i.name,1300,3000,(i.open||0)*(i.cost||0)));
+ R('fbuy').forEach(x=>j(x.date,'কাঁচামাল ক্রয়',x.id,D.items.fing[x.iid]?.name,1300,pay(x.pm)||2000,x.qty*x.cost));
+ R('fwaste').forEach(x=>j(x.date,'খাবার অপচয়',x.id,D.items.fing[x.iid]?.name,6900,1300,x.qty*icost(x.iid)));
+ R('fcart').forEach(x=>{j(x.date,'কার্ট গ্যাস',x.id,x.name,6210,1000,x.gas);j(x.date,'কার্ট ভাড়া',x.id,x.name,6200,1000,x.rent);j(x.date,'কার্ট অন্যান্য',x.id,x.name,6900,1000,x.other)});return L};
 
-colN('foodmenu','date','name','meal','fcprice','qty','soldq','wasteq');
-colN('foodorder','no','date','time','name','phone','otype','items','amt','pst','st');
-colN('tiffin','name','phone','plan','perday','fcrate','date','st');
-colN('tablebook','date','time','name','phone','persons','table','fcadv','st');
-colN('catering','edate','name','phone','persons','fcrate','fcadv','st');
-colN('cartday','date','name','eid','open','fccash','fcdig','fcexp','close');
-colN('recipe','img','name','cat','yield','time');
-colN('customorder','no','name','phone','title','qty','amt','due','eid','st');
-colN('designlib','img','name','cat','col','fcprice','st');
-colN('artisan','date','name','title','qty','got','rej','fcrate','fcpaid');
-colN('consign','date','name','title','qty','fcprice','soldq','retq');
-colN('measure','date','name','phone','garment','mlen','chest','waist','hip','shoulder','sleeve');
+MODS.fmenu.f.push(['code','আইটেম কোড','text'],['opts','সাইজ / অ্যাড-অন (নাম:দাম, কমা দিয়ে)','text'],['desc','বিবরণ','area']);
+MODS.fing.f.push(['supplier','সরবরাহকারী','text']);MODS.ftable.f.push(['floor','ফ্লোর / জোন','text']);MODS.fcfg={l:'ফুড সেটিংস ডেটা',f:[]};KEYS.push('fcfg');D.items.fcfg??={};
+const DEF={outlets:['হোম কিচেন | Home Kitchen','রেস্টুরেন্ট | Restaurant','ফুড কার্ট | Food Cart'],cats:['মেইন | Main course','স্ন্যাকস | Snacks','ফাস্ট ফুড | Fast food','পানীয় | Drinks','ডেজার্ট | Dessert','সেট মেনু | Set menu','টিফিন | Tiffin'],types:['ডাইন-ইন | Dine-in','টেকঅ্যাওয়ে | Takeaway','ডেলিভারি | Delivery','প্রি-অর্ডার | Pre-order'],pays:['Cash','bKash','Nagad','Rocket','Card','Bank']};
+const CATS=MODS.fmenu.f.find(f=>f[0]==='cat')[4],MO=MODS.fmenu.f.find(f=>f[0]==='outlet')[4];
+function apply(){const names=k=>(cf()[k]?.length?cf()[k]:DEF[k]).map(l=>{const[b,e]=l.split('|').map(x=>x.trim());if(e&&b)EN[b]??=e;return b}).filter(Boolean);
+ OUT.splice(0,9999,...names('outlets'));MO.splice(0,9999,'সব',...OUT);CATS.splice(0,9999,...names('cats'));TYP.splice(0,9999,...names('types'));PM.splice(0,9999,...names('pays').filter(x=>x!=='বাকি'),'বাকি');
+ if(!OUT.includes(fo.outlet))fo.outlet=OUT[0];if(!TYP.includes(fo.type))fo.type=TYP[0];fo.dc??=cf().dc||''}
+const tbl=(h,r)=>`<div class=fsc><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')||'<tr><td>তথ্য নেই</td></tr>'}</table></div>`;
+V.frep=()=>{const O=ok().filter(o=>o.date>=rr.from&&o.date<=rr.to),I={};O.forEach(o=>o.items.forEach(x=>{const r=I[x.n]??=[0,0];r[0]+=x.q;r[1]+=x.q*x.p}));const by=(k,a)=>a.map(v=>{const L=O.filter(o=>o[k]===v);return[esc(v),L.length,fmt(add(L,o=>o.total))]});
+ return`<h2>ফুড রিপোর্ট</h2><div class=card><div class=row2><div><label>শুরু</label><input type=date data-rr=from value="${rr.from}"></div><div><label>শেষ</label><input type=date data-rr=to value="${rr.to}"></div></div></div>
+ <div class=card><b>মোট বিক্রি: ${fmt(add(O,o=>o.total))}</b> • <b>উপকরণ খরচ: ${fmt(add(O,o=>o.cost))}</b></div>
+ <div class=card><b>সেরা আইটেম</b>${tbl(['খাবার','পরিমাণ','বিক্রি'],Object.entries(I).sort((a,b)=>b[1][0]-a[1][0]).map(([n,[q,v]])=>[esc(n),q,fmt(v)]))}</div>
+ <div class=card><b>অর্ডারের ধরন</b>${tbl(['ধরন','অর্ডার','বিক্রি'],by('type',TYP))}</div><div class=card><b>পেমেন্ট</b>${tbl(['মাধ্যম','অর্ডার','বিক্রি'],by('pm',PM))}</div>`};
+const area=(k,l)=>`<div><label>${l}</label><textarea data-cf=${k} rows=6>${esc((cf()[k]?.length?cf()[k]:DEF[k]).join('\n'))}</textarea></div>`,fld=(k,l,t)=>`<div><label>${l}</label><input data-cf=${k} type=${t} value="${esc(cf()[k]||'')}"></div>`;
+V.fset=()=>`<h2>ফুড সেটিংস</h2><div class=card><b>তালিকা (প্রতি লাইনে: বাংলা | English)</b><div class=row2>${area('outlets','আউটলেট')}${area('cats','ক্যাটাগরি')}${area('types','অর্ডারের ধরন (প্রথমটি ডাইন-ইন)')}${area('pays','পেমেন্ট')}</div></div>
+<div class=card><div class=row2>${fld('vat','VAT %','number')}${fld('svc','ডাইন-ইন সার্ভিস চার্জ %','number')}${fld('dc','ডিফল্ট ডেলিভারি চার্জ','number')}<div><label>রসিদের কাগজ</label><select data-cf=paper>${opt(['80mm','58mm'],cf().paper)}</select></div>${fld('head','রসিদের উপরের লেখা','text')}${fld('foot','রসিদের নিচের লেখা','text')}</div><button class=btn data-fd="cfg|">সেটিংস সেভ করুন</button></div>
+<div class=card><button class="btn alt" data-v=opts>কাস্টম ফিল্ড যোগ করুন</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fd="cfg|"]');if(!b)return;const c={...cf(),id:'main'};document.querySelectorAll('[data-cf]').forEach(i=>c[i.dataset.cf]=DEF[i.dataset.cf]?i.value.split('\n').map(x=>x.trim()).filter(Boolean):i.value);put('fcfg',c);fo.dc=c.dc||'';apply();render();alert('সেটিংস সেভ হয়েছে।')});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.pk){const[i,k]=d.pk.split('|');(pick[i]??={})[k]=e.target.checked;render()}if(d.rr){rr[d.rr]=e.target.value;render()}if(d.fo==='type')render()});
+document.addEventListener('input',e=>{const i=e.target.dataset.nt;if(i)note[i]=e.target.value});
+const E={'ফুড বিজনেস':'Food business','ফুড ড্যাশবোর্ড':'Food dashboard','ফুড অর্ডার':'Food order','কিচেন':'Kitchen','খাবারের মেনু':'Food menu','রেসিপি ও কস্টিং':'Recipes & costing','কাঁচামাল স্টক':'Ingredient stock','বাজার/ক্রয়':'Ingredient purchases','অপচয়':'Wastage','টেবিল/রিজার্ভেশন':'Tables & reservations','টিফিন সাবস্ক্রিপশন':'Tiffin subscriptions','ফুড কার্ট হিসাব':'Food cart accounts','হাইজিন চেকলিস্ট':'Hygiene checklist','লাইসেন্স':'Licences','ফুড রিপোর্ট':'Food report','ফুড সেটিংস':'Food settings','ফুড সেটিংস ডেটা':'Food settings data'};
+const W=`ফুড অর্ডার রেকর্ড=Food order records;অর্ডার নং=Order no.;তারিখ=Date;ধরন=Type;মোট=Total;অবস্থা=Status;খাবারের নাম=Food name;আউটলেট=Outlet;সব=All;ক্যাটাগরি=Category;বিক্রয়মূল্য=Sale price;পাওয়া যাচ্ছে=Available;তৈরির সময়=Prep time;মিনিট=min;নন-ভেজ=Non-veg;ভেজ=Veg;অ্যালার্জেন=Allergen;ছবি=Photo;হ্যাঁ=Yes;না=No;কাঁচামাল / উপকরণ=Ingredients;উপকরণ=Ingredient;একক=Unit;প্রারম্ভিক স্টক=Opening stock;একক মূল্য=Unit cost;ন্যূনতম স্টক=Minimum stock;কেজি=kg;গ্রাম=g;লিটার=L;মিলি=ml;পিস=pcs;প্যাকেট=packet;ডজন=dozen;রেসিপি=Recipe;প্রতি পরিবেশন=per serving;খাবার=Food;পরিমাণ=Quantity;উপকরণের এককে=in ingredient unit;বাজার / কাঁচামাল ক্রয়=Ingredient purchases;পেমেন্ট=Payment;দোকান / সরবরাহকারী=Shop / supplier;অপচয় / নষ্ট=Wastage;কারণ=Reason;রেস্টুরেন্ট টেবিল ও রিজার্ভেশন=Restaurant tables;টেবিল নং/নাম=Table no./name;আসন=Seats;খালি=Free;ব্যস্ত=Occupied;রিজার্ভড=Reserved;পরিষ্কার চলছে=Cleaning;রিজার্ভেশন=Reservation;নাম/ফোন=name/phone;রিজার্ভের তারিখ=Reserve date;সময়=Time;টিফিন / মিল সাবস্ক্রিপশন=Meal subscriptions;গ্রাহকের নাম=Customer name;ফোন=Phone;ঠিকানা=Address;বেলা=Meal time;দুপুর=Lunch;রাত=Dinner;সকাল=Breakfast;দুপুর + রাত=Lunch + Dinner;মোট মিল=Total meals;দেওয়া হয়েছে=Delivered;প্রতি মিল মূল্য=Price per meal;জমা=Paid;শুরুর তারিখ=Start date;চালু=Active;বিরতি=Paused;শেষ=Ended;ফুড কার্ট দৈনিক হিসাব=Food cart daily accounts;কার্ট / লোকেশন=Cart / location;দায়িত্বে=In charge;শুরুর ক্যাশ=Opening cash;শেষের ক্যাশ=Closing cash;গ্যাস/জ্বালানি=Gas / fuel;জায়গার ভাড়া/টোল=Spot rent / toll;অন্যান্য খরচ=Other expense;নোট=Note;হাইজিন=Hygiene;কিচেন পরিষ্কার=Kitchen clean;নিরাপদ পানি=Safe water;হাতধোয়া/গ্লাভস/ক্যাপ=Handwash / gloves / cap;ফ্রিজ তাপমাত্রা ঠিক=Fridge temperature OK;ময়লা অপসারণ=Waste removed;যাচাই করেছেন=Checked by;লাইসেন্স ও অনুমতি=Licences & permits;লাইসেন্সের নাম=Licence name;নম্বর=Number;ইস্যু তারিখ=Issue date;মেয়াদ শেষ=Expiry;ফি=Fee;বর্তমান স্টক=Current stock;গড় মূল্য=Average cost;রেসিপি খরচ=Recipe cost;ফুড কস্ট=Food cost;বাকি মিল=Meals left;বকেয়া=Due;আজকের মিল=Today’s meal;দিলাম=served;দিনের বিক্রি=Day sales;ক্যাশ হিসাবে=by cash;স্ট্যাটাস=Status;মেয়াদোত্তীর্ণ=Expired;দিন বাকি=days left;ঠিক আছে=OK;নতুন=New;রান্না হচ্ছে=Cooking;রেডি=Ready;সম্পন্ন=Done;বাতিল=Cancelled;বাকি=Due;অর্ডারের ধরন=Order type;টেবিল=Table;গ্রাহক=Customer;ডেলিভারি চার্জ=Delivery charge;ছাড়=Discount;টাকা=amount;মেনু=Menu;খাবার খুঁজুন…=Search food…;আগে=First;থেকে খাবার যোগ করুন।=add food items.;কার্ট=Cart;কার্ট খালি=Cart is empty;অর্ডার নিন=Place order;কিচেন ডিসপ্লে=Kitchen display;সাম্প্রতিক সম্পন্ন / বাতিল=Recently done / cancelled;টাকা পেলাম=Mark paid;রসিদ=Receipt;ডেলিভারি=Delivery;আজকের বিক্রি=Today’s sales;আজকের অর্ডার=Today’s orders;এই মাসের বিক্রি=This month’s sales;মাসের ফুড কস্ট=Month food cost;আউটলেট অনুযায়ী=By outlet;এই মাস=this month;কম স্টক উপকরণ=Low-stock ingredients;সব ঠিক আছে=All OK;ডেলিভারি রাইডার=Delivery rider;অর্ডার নোট=Order note;আইটেম নোট=Item note;সার্ভিস চার্জ=Service charge;রাইডার=Rider;আইটেম কোড=Item code;সাইজ / অ্যাড-অন=Size / add-on;নাম:দাম, কমা দিয়ে=name:price, comma separated;বিবরণ=Description;সরবরাহকারী=Supplier;ফ্লোর / জোন=Floor / zone;তথ্য নেই=No data;শুরু=From;মোট বিক্রি=Total sales;উপকরণ খরচ=Ingredient cost;সেরা আইটেম=Top items;বিক্রি=Sales;অর্ডার=Orders;মাধ্যম=Method;তালিকা=Lists;প্রতি লাইনে: বাংলা=one per line: Bangla;প্রথমটি ডাইন-ইন=first is dine-in;ডাইন-ইন সার্ভিস চার্জ=Dine-in service charge;ডিফল্ট ডেলিভারি চার্জ=Default delivery charge;রসিদের কাগজ=Receipt paper;রসিদের উপরের লেখা=Receipt header;রসিদের নিচের লেখা=Receipt footer;সেটিংস সেভ করুন=Save settings;কাস্টম ফিল্ড যোগ করুন=Add custom fields;সেটিংস সেভ হয়েছে।=Settings saved.`;
+W.split(';').forEach(p=>{const[k,v]=p.split('=');EN[k]??=v});Object.entries(E).forEach(([k,v])=>EN[k]??=v);Object.entries({"আউটলেট অনুযায়ী (এই মাস": "By outlet (this month", "ছাড় (টাকা": "Discount (amount", "মোট: ৳": "Total: ৳", "তৈরির সময় (মিনিট": "Prep time (min", "সাইজ / অ্যাড-অন (নাম:দাম, কমা দিয়ে": "Size / add-on (name:price, comma separated", "রেসিপি (প্রতি পরিবেশন": "Recipe (per serving", "পরিমাণ (উপকরণের এককে": "Quantity (in ingredient unit", "রিজার্ভেশন (নাম/ফোন": "Reservation (name/phone", "দিনের বিক্রি (ক্যাশ হিসাবে": "Day sales (by cash", "লাইসেন্সের নাম (ট্রেড, ফুড সেফটি": "Licence name (trade, food safety", "মোট বিক্রি: ৳": "Total sales: ৳", "উপকরণ খরচ: ৳": "Ingredient cost: ৳", "তালিকা (প্রতি লাইনে: বাংলা ": "Lists (one per line: Bangla ", "অর্ডারের ধরন (প্রথমটি ডাইন-ইন": "Order types (first is dine-in"}).forEach(([k,v])=>EN[k.trim()]??=v);
+(window.__reapply??=[]).push(apply);apply();applyCfg();
+const G=['ফুড বিজনেস',[['fdash','🍽️','ফুড ড্যাশবোর্ড'],['forder','🧾','ফুড অর্ডার'],['fkot','👨‍🍳','কিচেন (KOT)'],['fmenu','📋','খাবারের মেনু'],['frec','🥘','রেসিপি ও কস্টিং'],['fing','🧅','কাঁচামাল স্টক'],['fbuy','🛒','বাজার/ক্রয়'],['fwaste','🗑️','অপচয়'],['ftable','🪑','টেবিল/রিজার্ভেশন'],['ftiffin','🍱','টিফিন সাবস্ক্রিপশন'],['fcart','🛺','ফুড কার্ট হিসাব'],['fclean','🧽','হাইজিন চেকলিস্ট'],['flic','📜','লাইসেন্স'],['frep','📊','ফুড রিপোর্ট'],['fset','⚙️','ফুড সেটিংস']]];
+(window.NAVALL||NAVG).splice(1,0,G);const vp=document.querySelector('meta[name=viewport]');vp.content='width=device-width,initial-scale=1,viewport-fit=cover';
+render();
+})();
+</script>
+<script>
+(()=>{
+const T=(k,l,r)=>[k,l,'text',r?1:0],N=(k,l)=>[k,l,'number'],S=(k,l,o)=>[k,l,'sel',0,o],DT=(k,l)=>[k,l,'date',1],I=['img','ছবি','img'],Y=['না','হ্যাঁ'];
+const DEF={types:['হোম ডেকোর | Home Decor','হ্যান্ডমেড | Handmade','সিরামিক | Ceramics','মাটির পণ্য | Clay','আয়না | Mirror','কাঠ | Wood','বাঁশ ও বেত | Bamboo & Cane','টেক্সটাইল | Textile','মোমবাতি | Candle','রেজিন | Resin','অন্যান্য | Other'],
+stages:['ডিজাইন | Design','আকার দেওয়া | Shaping','শুকানো | Drying','প্রথম পোড়ানো | Bisque firing','রং ও গ্লেজ | Paint & glaze','ফিনিশিং | Finishing','প্যাকিং | Packing']};
+const TY=[],SG=[],OS=['নতুন','তৈরি হচ্ছে','রেডি','ডেলিভারড','বাতিল'],DONE='সম্পন্ন';
+const M={
+cdes:['ক্রাফট ডিজাইন',[T('name','ডিজাইনের নাম',1),['pid','স্টকের পণ্য','ref:products'],S('type','পণ্যের ধরন',TY),T('mat','মূল উপাদান'),T('size','সাইজ'),T('color','রং'),T('finish','ফিনিশ'),N('weight','ওজন গ্রাম'),T('frame','ফ্রেম ও আকৃতি'),N('thick','কাচের পুরুত্ব মিমি'),S('fragile','ভঙ্গুর',Y),N('labor','প্রতি পিস মজুরি'),N('price','বিক্রয়মূল্য'),T('care','যত্নের নির্দেশনা'),I]],
+cmat:['ক্রাফট কাঁচামাল',[T('name','কাঁচামালের নাম',1),T('unit','একক'),N('open','প্রারম্ভিক স্টক'),N('cost','একক মূল্য'),N('min','ন্যূনতম স্টক')]],
+cbom:['ডিজাইনের উপকরণ',[['did','ডিজাইন','ref:cdes',1],['mid','কাঁচামাল','ref:cmat',1],N('qty','প্রতি পিসে পরিমাণ')]],
+cbuy:['ক্রাফট কাঁচামাল ক্রয়',[DT('date','তারিখ'),['mid','কাঁচামাল','ref:cmat',1],N('qty','পরিমাণ'),N('cost','একক মূল্য'),S('pm','পেমেন্ট',['Cash','bKash','Nagad','Bank','বাকি'])]],
+cjob:['তৈরির কাজ',[['did','ডিজাইন','ref:cdes',1],N('qty','পরিমাণ'),T('artisan','কারিগর'),DT('date','শুরুর তারিখ'),['due','শেষ করার তারিখ','dateo'],S('stage','ধাপ',SG)]],
+corder:['কাস্টম অর্ডার',[T('name','গ্রাহকের নাম',1),T('phone','ফোন'),S('type','পণ্যের ধরন',TY),T('detail','বিবরণ ও মাপ'),N('qty','পরিমাণ'),N('total','মোট মূল্য'),N('advance','অগ্রিম'),DT('date','তারিখ'),['due','ডেলিভারির তারিখ','dateo'],S('st','অবস্থা',OS),I]],
+ckiln:['ভাটি পোড়ানোর লগ',[DT('date','তারিখ'),T('name','ব্যাচ',1),S('fire','পোড়ানোর ধরন',['বিস্ক','গ্লেজ','সাধারণ']),N('temp','তাপমাত্রা'),N('hours','ঘণ্টা'),N('cost','জ্বালানি খরচ'),N('broken','ভাঙা পিস'),T('note','নোট')]],
+cwaste:['ভাঙা ও অপচয়',[DT('date','তারিখ'),['mid','কাঁচামাল','ref:cmat',1],N('qty','পরিমাণ'),T('reason','কারণ')]]};
+for(const[k,[l,f]]of Object.entries(M)){MODS[k]={l,f};if(!KEYS.includes(k))KEYS.push(k);D.items[k]??={}}
+MODS.ccfg={l:'ক্রাফট সেটিংস ডেটা',f:[]};KEYS.push('ccfg');D.items.ccfg??={};
+const R=c=>Object.values(D.items[c]).filter(r=>!r.del),add=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),cf=()=>D.items.ccfg.main||{};
+function apply(){for(const[k,a]of[['types',TY],['stages',SG]]){const L=cf()[k]?.length?cf()[k]:DEF[k];a.splice(0,999,...L.map(l=>{const[b,e]=l.split('|').map(x=>x.trim());if(e&&b)EN[b]??=e;return b}).filter(Boolean))}if(!SG.includes(DONE))SG.push(DONE)}
+const mc=i=>{const b=R('cbuy').filter(x=>x.mid===i),q=add(b,x=>x.qty);return q?add(b,x=>x.qty*x.cost)/q:+D.items.cmat[i]?.cost||0};
+const ms=i=>+((+D.items.cmat[i]?.open||0)+add(R('cbuy').filter(x=>x.mid===i),x=>x.qty)-add(R('cjob'),j=>j.use?.[i])-add(R('cwaste').filter(x=>x.mid===i),x=>x.qty)).toFixed(3);
+const uc=d=>add(R('cbom').filter(x=>x.did===d),x=>x.qty*mc(x.mid))+(+D.items.cdes[d]?.labor||0);
+EX.cmat=[['বর্তমান স্টক',r=>`<span class="${ms(r.id)<=(r.min||0)?'bad':''}">${ms(r.id)} ${esc(r.unit)}</span>`]];
+EX.cdes=[['প্রতি পিস খরচ',r=>fmt(uc(r.id))],['প্রতি পিস লাভ',r=>r.price?fmt(r.price-uc(r.id)):'—']];
+EX.cjob=[['পরের ধাপ',r=>r.stage===DONE?`<span class="pill g">${r.good??r.qty}</span>`:`<button class="btn alt" data-cr-next="${r.id}">পরের ধাপ</button>`]];
+EX.corder=[['বকেয়া',r=>r.st==='বাতিল'||r.st==='ডেলিভারড'?'—':fmt((r.total||0)-(r.advance||0))]];
+function next(id){const j=D.items.cjob[id],n=SG[SG.indexOf(j.stage)+1]||DONE,o={...j,stage:n};
+ if(n===DONE){const v=prompt('ভালো পিস কয়টি?',j.qty);if(v===null)return;const good=+v;if(!(good>=0&&good<=j.qty))return alert('সঠিক সংখ্যা লিখুন।');o.good=good;o.use={};R('cbom').filter(x=>x.did===j.did).forEach(x=>o.use[x.mid]=(o.use[x.mid]||0)+x.qty*j.qty);
+  const d=D.items.cdes[j.did],p=D.items.products[d?.pid];if(p&&!p.del&&good){if(!R('purchases').some(x=>x.pid===p.id))put('products',{...p,cost:Math.round(uc(j.did)*j.qty/good*100)/100});put('adjust',{pid:p.id,kind:'যোগ',qty:good,reason:'অন্যান্য',date:today(),note:'ক্রাফট উৎপাদন'})}}
+ put('cjob',o);render()}
+V.cdash=()=>{const J=R('cjob'),O=R('corder').filter(o=>o.st!=='বাতিল'),open=O.filter(o=>o.st!=='ডেলিভারড'),card=(l,v)=>`<div class=card><div>${l}</div><h2>${v}</h2></div>`,done=J.filter(j=>j.stage===DONE),made=add(done,j=>j.good),all=add(done,j=>j.qty);
+ return`<h2>ক্রাফট ড্যাশবোর্ড</h2><div class=fg>${card('চলমান কাজ',J.length-done.length)}${card('খোলা অর্ডার',open.length)}${card('অর্ডারের বকেয়া',fmt(add(open,o=>(o.total||0)-(o.advance||0))))}${card('ভাঙার হার',all?((all-made)/all*100).toFixed(1)+'%':'—')}</div>
+ <div class=card><b>ধরন অনুযায়ী অর্ডার</b><div class=fsc><table>${TY.map(t=>`<tr><td>${esc(t)}</td><td>${O.filter(o=>o.type===t).length}</td><td>${fmt(add(O.filter(o=>o.type===t),o=>o.total))}</td></tr>`).join('')}</table></div></div>
+ <div class=card><b>কম স্টক</b><div>${R('cmat').filter(m=>ms(m.id)<=(m.min||0)).map(m=>`<span class="pill b">${esc(m.name)}: ${ms(m.id)}</span>`).join(' ')||'—'}</div></div>`};
+V.cset=()=>`<h2>ক্রাফট সেটিংস</h2><div class=card><div class=row2>${[['types','পণ্যের ধরন'],['stages','তৈরির ধাপ']].map(([k,l])=>`<div><label>${l}</label><textarea data-cc=${k} rows=12>${esc((cf()[k]?.length?cf()[k]:DEF[k]).join('\n'))}</textarea></div>`).join('')}</div><button class=btn id=ccsave>সেটিংস সেভ করুন</button></div>`;
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset.crNext)next(t.dataset.crNext);if(t.id==='ccsave'){const c={id:'main'};document.querySelectorAll('[data-cc]').forEach(i=>c[i.dataset.cc]=i.value.split('\n').map(x=>x.trim()).filter(Boolean));put('ccfg',c);apply();render()}});
+const base=lines;lines=function(){const L=base(),pay=m=>m==='বাকি'?2000:['bKash','Nagad'].includes(m)?1010:m==='Bank'?1020:1000,j=(d,id,memo,dr,cr,a)=>{a=Math.round((a||0)*100)/100;if(a>0)L.push({d,src:'ক্রাফট',id,memo,dr,cr,a})};
+ R('cmat').forEach(m=>j(today(),m.id,m.name,1300,3000,(m.open||0)*(m.cost||0)));R('cbuy').forEach(x=>j(x.date,x.id,D.items.cmat[x.mid]?.name,1300,pay(x.pm),x.qty*x.cost));R('cwaste').forEach(x=>j(x.date,x.id,D.items.cmat[x.mid]?.name,6900,1300,x.qty*mc(x.mid)));R('ckiln').forEach(x=>j(x.date,x.id,x.name,6210,1000,x.cost));R('corder').filter(o=>o.st==='ডেলিভারড').forEach(o=>j(o.date,o.id,o.name,1000,4000,o.total));return L};
+const W=`ক্রাফট বিজনেস=Craft business;ক্রাফট ড্যাশবোর্ড=Craft dashboard;ক্রাফট ডিজাইন=Craft designs;ক্রাফট কাঁচামাল=Craft materials;ডিজাইনের উপকরণ=Design materials;ক্রাফট কাঁচামাল ক্রয়=Craft purchases;তৈরির কাজ=Production jobs;কাস্টম অর্ডার=Custom orders;ভাটি পোড়ানোর লগ=Kiln log;ভাঙা ও অপচয়=Breakage & waste;ক্রাফট সেটিংস=Craft settings;ক্রাফট সেটিংস ডেটা=Craft settings data;ছবি=Photo;না=No;হ্যাঁ=Yes;ডিজাইনের নাম=Design name;স্টকের পণ্য=Stock product;পণ্যের ধরন=Product type;মূল উপাদান=Main material;সাইজ=Size;রং=Color;ফিনিশ=Finish;ওজন গ্রাম=Weight in grams;ফ্রেম ও আকৃতি=Frame & shape;কাচের পুরুত্ব মিমি=Glass thickness mm;ভঙ্গুর=Fragile;প্রতি পিস মজুরি=Labour per piece;বিক্রয়মূল্য=Sale price;যত্নের নির্দেশনা=Care instructions;কাঁচামালের নাম=Material name;একক=Unit;প্রারম্ভিক স্টক=Opening stock;একক মূল্য=Unit cost;ন্যূনতম স্টক=Minimum stock;ডিজাইন=Design;কাঁচামাল=Material;প্রতি পিসে পরিমাণ=Quantity per piece;তারিখ=Date;পরিমাণ=Quantity;পেমেন্ট=Payment;বাকি=Due;কারিগর=Artisan;শুরুর তারিখ=Start date;শেষ করার তারিখ=Due date;ধাপ=Stage;গ্রাহকের নাম=Customer name;ফোন=Phone;বিবরণ ও মাপ=Details & measurements;মোট মূল্য=Total price;অগ্রিম=Advance;ডেলিভারির তারিখ=Delivery date;অবস্থা=Status;নতুন=New;তৈরি হচ্ছে=In production;রেডি=Ready;ডেলিভারড=Delivered;বাতিল=Cancelled;সম্পন্ন=Done;ব্যাচ=Batch;পোড়ানোর ধরন=Firing type;বিস্ক=Bisque;গ্লেজ=Glaze;সাধারণ=Plain;তাপমাত্রা=Temperature;ঘণ্টা=Hours;জ্বালানি খরচ=Fuel cost;ভাঙা পিস=Broken pieces;নোট=Note;কারণ=Reason;বর্তমান স্টক=Current stock;প্রতি পিস খরচ=Cost per piece;প্রতি পিস লাভ=Profit per piece;পরের ধাপ=Next stage;বকেয়া=Due;চলমান কাজ=Jobs running;খোলা অর্ডার=Open orders;অর্ডারের বকেয়া=Order dues;ভাঙার হার=Breakage rate;ধরন অনুযায়ী অর্ডার=Orders by type;কম স্টক=Low stock;তৈরির ধাপ=Production stages;সেটিংস সেভ করুন=Save settings;ভালো পিস কয়টি?=How many good pieces?;সঠিক সংখ্যা লিখুন।=Enter a valid number.`;
+W.split(';').forEach(p=>{const[k,v]=p.split('=');EN[k]??=v});
+(window.__reapply??=[]).push(apply);apply();applyCfg();
+(window.NAVALL||NAVG).splice(2,0,['ক্রাফট বিজনেস',[['cdash','🏺','ক্রাফট ড্যাশবোর্ড'],['cdes','🪞','ক্রাফট ডিজাইন'],['cmat','🧱','ক্রাফট কাঁচামাল'],['cbom','🧩','ডিজাইনের উপকরণ'],['cbuy','🛍️','ক্রাফট কাঁচামাল ক্রয়'],['cjob','🛠️','তৈরির কাজ'],['corder','🎁','কাস্টম অর্ডার'],['ckiln','🔥','ভাটি পোড়ানোর লগ'],['cwaste','💔','ভাঙা ও অপচয়'],['cset','⚙️','ক্রাফট সেটিংস']]]);
+render();
+})();
+</script>
+<script>
+(()=>{
+const T=(k,l,r)=>[k,l,'text',r?1:0],N=(k,l)=>[k,l,'number'],S=(k,l,o)=>[k,l,'sel',0,o],DT=(k,l)=>[k,l,'date',1],D2=(k,l)=>[k,l,'dateo'],Y=['হ্যাঁ','না'];
+const R=c=>Object.values(D.items[c]).filter(r=>!r.del),add=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const M={
+fcater:['ক্যাটারিং ও ইভেন্ট বুকিং',[T('name','গ্রাহকের নাম',1),T('phone','ফোন'),DT('date','ইভেন্টের তারিখ'),S('event','অনুষ্ঠান',['বিয়ে','জন্মদিন','অফিস','মিলাদ','অন্যান্য']),N('guests','অতিথি সংখ্যা'),T('menu','মেনু'),N('total','মোট মূল্য'),N('advance','অগ্রিম'),T('addr','ঠিকানা'),S('st','অবস্থা',['বুকড','সম্পন্ন','বাতিল'])]],
+fplat:['অনলাইন প্ল্যাটফর্ম সেটেলমেন্ট',[DT('date','তারিখ'),S('name','প্ল্যাটফর্ম',['Foodpanda','Pathao Food','Facebook','অন্যান্য']),N('gross','মোট বিক্রি'),N('comm','কমিশন'),T('note','নোট')]],
+fprep:['প্রি-প্রিপারেশন তালিকা',[DT('date','তারিখ'),T('name','আইটেম',1),N('qty','পরিমাণ'),T('by','দায়িত্বে'),D2('use','ব্যবহারের শেষ তারিখ'),S('st','অবস্থা',['বাকি','সম্পন্ন'])]],
+ffeed:['গ্রাহক মতামত',[DT('date','তারিখ'),T('name','গ্রাহকের নাম',1),S('rate','রেটিং',['5','4','3','2','1']),T('note','মন্তব্য'),T('action','নেওয়া ব্যবস্থা')]],
+cqc:['ক্রাফট গুণমান যাচাই',[DT('date','তারিখ'),['did','ডিজাইন','ref:cdes',1],N('checked','যাচাই করা পিস'),N('passed','পাস'),S('defect','ত্রুটি',['নেই','ফাটল','রঙের সমস্যা','মাপের গরমিল','আঁচড়','অন্যান্য']),T('by','যাচাই করেছেন')]],
+ctool:['ছাঁচ ও যন্ত্রপাতি',[T('name','নাম',1),S('kind','ধরন',['ছাঁচ','হাতিয়ার','ভাটি','চাকা','কাটার','অন্যান্য']),N('qty','সংখ্যা'),N('cost','মূল্য'),S('cond','অবস্থা',['ভালো','মেরামত দরকার','নষ্ট']),D2('service','পরবর্তী সার্ভিস')]],
+cship:['প্যাকিং ও ডেলিভারি',[DT('date','তারিখ'),T('name','গ্রাহক',1),T('courier','কুরিয়ার'),T('track','ট্র্যাকিং নং'),S('pack','প্যাকেজিং',['বাবল র‍্যাপ','কাঠের বাক্স','কার্টন','গিফট বক্স']),N('cost','কুরিয়ার খরচ'),S('st','অবস্থা',['পাঠানো','পৌঁছেছে','ভেঙেছে','ফেরত'])]],
+cconsign:['দোকানে কনসাইনমেন্ট',[DT('date','তারিখ'),T('name','দোকান',1),['did','ডিজাইন','ref:cdes',1],N('qty','দেওয়া পিস'),N('sold','বিক্রি পিস'),N('ret','ফেরত পিস'),N('price','প্রতি পিস মূল্য'),N('paid','আদায়')]],
+cfair:['মেলা ও প্রদর্শনী',[DT('date','তারিখ'),T('name','মেলার নাম',1),T('place','স্থান'),N('rent','স্টল ভাড়া'),N('other','অন্যান্য খরচ'),N('sales','মোট বিক্রি'),T('note','নোট')]]};
+for(const[k,[l,f]]of Object.entries(M)){MODS[k]={l,f};if(!KEYS.includes(k))KEYS.push(k);D.items[k]??={}}
+MODS.fmenu.f.push(S('spice','ঝাল',['কম','মাঝারি','বেশি','ঝাল ছাড়া']),T('serve','পরিবেশন মাপ'),N('cal','ক্যালরি'),S('special','আজকের স্পেশাল',['না','হ্যাঁ']));
+MODS.cdes.f.push(T('collection','কালেকশন'),S('occasion','উপলক্ষ',['সাধারণ','ঈদ','পূজা','বিয়ে','নববর্ষ','কর্পোরেট গিফট']),S('custom','কাস্টমাইজ করা যায়',Y),N('lead','তৈরিতে দিন'),S('room','ব্যবহারের জায়গা',['বসার ঘর','শোবার ঘর','ডাইনিং','বাথরুম','অফিস','বাগান']));
+Object.assign(LISTS,{'fcater.event':'ইভেন্টের ধরন','fplat.name':'ডেলিভারি প্ল্যাটফর্ম','fmenu.spice':'ঝালের মাত্রা','cqc.defect':'ক্রাফট ত্রুটি','ctool.kind':'যন্ত্রপাতির ধরন','cship.pack':'ক্রাফট প্যাকেজিং','cdes.occasion':'ক্রাফট উপলক্ষ','cdes.room':'ব্যবহারের জায়গা'});
+EX.fcater=[['বকেয়া',r=>r.st==='বাতিল'?'—':fmt((r.total||0)-(r.advance||0))]];
+EX.fplat=[['নিট পাওনা',r=>fmt((r.gross||0)-(r.comm||0))]];
+EX.cqc=[['পাসের হার',r=>r.checked?((r.passed||0)/r.checked*100).toFixed(0)+'%':'—']];
+EX.cconsign=[['দোকানে আছে',r=>(r.qty||0)-(r.sold||0)-(r.ret||0)],['বকেয়া',r=>fmt((r.sold||0)*(r.price||0)-(r.paid||0))]];
+EX.cfair=[['লাভ বা ক্ষতি',r=>fmt((r.sales||0)-(r.rent||0)-(r.other||0))]];
+const tbl=(h,r)=>`<div class=fsc><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')||'<tr><td>তথ্য নেই</td></tr>'}</table></div>`;
+const bal=(mat,buy,job,waste,key,m)=>(+m.open||0)+add(R(buy).filter(x=>x[key]===m.id),x=>x.qty)-add(job(),j=>j.use?.[m.id])-add(R(waste).filter(x=>x[key]===m.id),x=>x.qty);
+const shop=(title,mat,buy,job,waste,key)=>{const L=R(mat).map(m=>({m,s:+bal(mat,buy,job,waste,key,m).toFixed(3)})).filter(x=>x.s<=(x.m.min||0));return`<h2>${title}</h2><div class=card>${tbl(['নাম','বর্তমান স্টক','কিনতে হবে','আনুমানিক খরচ'],L.map(({m,s})=>{const q=+Math.max(0,(m.min||0)*2-s).toFixed(3);return[esc(m.name),s+' '+esc(m.unit||''),q,fmt(q*(m.cost||0))]}))}</div>`};
+V.fshop=()=>shop('বাজারের ফর্দ','fing','fbuy',()=>R('forder').filter(o=>o.st!=='বাতিল'),'fwaste','iid');
+V.cshop=()=>shop('ক্রাফট কেনার তালিকা','cmat','cbuy',()=>R('cjob'),'cwaste','mid');
+let pc={mat:'',labor:'',pack:'',over:10,profit:30,vat:0};
+const calc=()=>{const base=(+pc.mat+ +pc.labor+ +pc.pack)*(1+pc.over/100),p=base*(1+pc.profit/100);return[fmt(base),fmt(p),fmt(p*(1+pc.vat/100))]};
+const out=()=>tbl(['মোট খরচ','বিক্রয়মূল্য','ভ্যাটসহ মূল্য'],[calc()]);
+V.price=()=>`<h2>দাম নির্ধারণ ক্যালকুলেটর</h2><div class=card><div class=row2>${[['mat','কাঁচামাল খরচ'],['labor','মজুরি'],['pack','প্যাকেজিং'],['over','ওভারহেড %'],['profit','লাভ %'],['vat','ভ্যাট %']].map(([k,l])=>`<div><label>${l}</label><input type=number min=0 data-pc=${k} value="${pc[k]}"></div>`).join('')}</div></div><div class=card id=pcout>${out()}</div>`;
+document.addEventListener('input',e=>{const k=e.target.dataset.pc;if(k){pc[k]=e.target.value;$('#pcout').innerHTML=out()}});
+const base=lines;lines=function(){const L=base(),j=(src,x,dr,cr,a)=>{a=Math.round((a||0)*100)/100;if(a>0)L.push({d:x.date,src,id:x.id,memo:x.name||'',dr,cr,a})};
+ R('fcater').filter(x=>x.st==='সম্পন্ন').forEach(x=>j('ক্যাটারিং',x,1000,4000,x.total));
+ R('fplat').forEach(x=>{j('প্ল্যাটফর্ম বিক্রি',x,1100,4000,x.gross);j('প্ল্যাটফর্ম কমিশন',x,6900,1100,x.comm)});
+ R('cship').forEach(x=>j('ক্রাফট কুরিয়ার',x,6400,1000,x.cost));
+ R('cfair').forEach(x=>{j('মেলা বিক্রি',x,1000,4000,x.sales);j('স্টল ভাড়া',x,6200,1000,x.rent);j('মেলার খরচ',x,6900,1000,x.other)});
+ R('cconsign').forEach(x=>{j('কনসাইনমেন্ট বিক্রি',x,1100,4000,(x.sold||0)*(x.price||0));j('কনসাইনমেন্ট আদায়',x,1000,1100,x.paid)});return L};
+const W=`ক্যাটারিং ও ইভেন্ট বুকিং=Catering & events;গ্রাহকের নাম=Customer name;ফোন=Phone;ইভেন্টের তারিখ=Event date;অনুষ্ঠান=Event;বিয়ে=Wedding;জন্মদিন=Birthday;অফিস=Office;মিলাদ=Milad;অন্যান্য=Other;অতিথি সংখ্যা=Guests;মেনু=Menu;মোট মূল্য=Total price;অগ্রিম=Advance;ঠিকানা=Address;অবস্থা=Status;বুকড=Booked;সম্পন্ন=Done;বাতিল=Cancelled;অনলাইন প্ল্যাটফর্ম সেটেলমেন্ট=Delivery platform settlements;তারিখ=Date;প্ল্যাটফর্ম=Platform;মোট বিক্রি=Total sales;কমিশন=Commission;নোট=Note;প্রি-প্রিপারেশন তালিকা=Prep list;আইটেম=Item;পরিমাণ=Quantity;দায়িত্বে=In charge;ব্যবহারের শেষ তারিখ=Use by;বাকি=Pending;গ্রাহক মতামত=Customer feedback;রেটিং=Rating;মন্তব্য=Comment;নেওয়া ব্যবস্থা=Action taken;ক্রাফট গুণমান যাচাই=Craft quality check;ডিজাইন=Design;যাচাই করা পিস=Pieces checked;পাস=Passed;ত্রুটি=Defect;নেই=None;ফাটল=Crack;রঙের সমস্যা=Colour fault;মাপের গরমিল=Size mismatch;আঁচড়=Scratch;যাচাই করেছেন=Checked by;ছাঁচ ও যন্ত্রপাতি=Moulds & tools;নাম=Name;ধরন=Type;ছাঁচ=Mould;হাতিয়ার=Hand tool;ভাটি=Kiln;চাকা=Wheel;কাটার=Cutter;সংখ্যা=Count;মূল্য=Value;ভালো=Good;মেরামত দরকার=Needs repair;নষ্ট=Damaged;পরবর্তী সার্ভিস=Next service;প্যাকিং ও ডেলিভারি=Packing & delivery;গ্রাহক=Customer;কুরিয়ার=Courier;ট্র্যাকিং নং=Tracking no.;প্যাকেজিং=Packaging;বাবল র‍্যাপ=Bubble wrap;কাঠের বাক্স=Wooden crate;কার্টন=Carton;গিফট বক্স=Gift box;কুরিয়ার খরচ=Courier cost;পাঠানো=Sent;পৌঁছেছে=Arrived;ভেঙেছে=Broke;ফেরত=Returned;দোকানে কনসাইনমেন্ট=Shop consignment;দোকান=Shop;দেওয়া পিস=Pieces given;বিক্রি পিস=Pieces sold;ফেরত পিস=Pieces returned;প্রতি পিস মূল্য=Price per piece;আদায়=Collected;মেলা ও প্রদর্শনী=Fairs & exhibitions;মেলার নাম=Fair name;স্থান=Place;স্টল ভাড়া=Stall rent;অন্যান্য খরচ=Other cost;ঝাল=Spice;কম=Low;মাঝারি=Medium;বেশি=High;ঝাল ছাড়া=No spice;পরিবেশন মাপ=Serving size;ক্যালরি=Calories;আজকের স্পেশাল=Today’s special;না=No;হ্যাঁ=Yes;কালেকশন=Collection;উপলক্ষ=Occasion;সাধারণ=General;ঈদ=Eid;পূজা=Puja;নববর্ষ=New Year;কর্পোরেট গিফট=Corporate gift;কাস্টমাইজ করা যায়=Customisable;তৈরিতে দিন=Days to make;ব্যবহারের জায়গা=Room;বসার ঘর=Living room;শোবার ঘর=Bedroom;ডাইনিং=Dining;বাথরুম=Bathroom;বাগান=Garden;ইভেন্টের ধরন=Event types;ডেলিভারি প্ল্যাটফর্ম=Delivery platforms;ঝালের মাত্রা=Spice levels;ক্রাফট ত্রুটি=Craft defects;যন্ত্রপাতির ধরন=Tool types;ক্রাফট প্যাকেজিং=Craft packaging;ক্রাফট উপলক্ষ=Craft occasions;বকেয়া=Due;নিট পাওনা=Net receivable;পাসের হার=Pass rate;দোকানে আছে=Still in shop;লাভ বা ক্ষতি=Profit or loss;তথ্য নেই=No data;বর্তমান স্টক=Current stock;কিনতে হবে=To buy;আনুমানিক খরচ=Estimated cost;বাজারের ফর্দ=Shopping list;ক্রাফট কেনার তালিকা=Craft shopping list;দাম নির্ধারণ ক্যালকুলেটর=Price calculator;মোট খরচ=Total cost;বিক্রয়মূল্য=Sale price;ভ্যাটসহ মূল্য=Price with VAT;কাঁচামাল খরচ=Material cost;মজুরি=Labour;ওভারহেড %=Overhead %;লাভ %=Profit %;ভ্যাট %=VAT %;ওভারহেড=Overhead;লাভ=Profit;ভ্যাট=VAT`;
+W.split(';').forEach(p=>{const[k,v]=p.split('=');EN[k]??=v});
+applyCfg();
+const nav=window.NAVALL||NAVG,put2=(g,items)=>{const x=nav.find(n=>n[0]===g);x[1].splice(x[1].length-1,0,...items)};
+put2('ফুড বিজনেস',[['fcater','🎉','ক্যাটারিং ও ইভেন্ট বুকিং'],['fplat','🛵','অনলাইন প্ল্যাটফর্ম সেটেলমেন্ট'],['fprep','🔪','প্রি-প্রিপারেশন তালিকা'],['fshop','📝','বাজারের ফর্দ'],['ffeed','⭐','গ্রাহক মতামত']]);
+put2('ক্রাফট বিজনেস',[['cqc','✅','ক্রাফট গুণমান যাচাই'],['ctool','🧰','ছাঁচ ও যন্ত্রপাতি'],['cship','📦','প্যাকিং ও ডেলিভারি'],['cconsign','🏬','দোকানে কনসাইনমেন্ট'],['cfair','🎪','মেলা ও প্রদর্শনী'],['cshop','📝','ক্রাফট কেনার তালিকা'],['price','🧮','দাম নির্ধারণ ক্যালকুলেটর']]);
+render();
+})();
+</script>
+<script>
+(()=>{
+const R=c=>Object.values(D.items[c]).filter(r=>!r.del),add=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),T=(k,l,r)=>[k,l,'text',r?1:0],N=(k,l)=>[k,l,'number'];
+MODS.faddon={l:'অ্যাড-অন রেসিপি',f:[['mid','খাবার','ref:fmenu',1],T('name','অ্যাড-অনের নাম',1),['iid','উপকরণ','ref:fing',1],N('qty','পরিমাণ')]};
+MODS.ftask={l:'স্টাফ টাস্ক',f:[T('name','কাজ',1),['eid','কর্মচারী','ref:employees'],['area','বিভাগ','sel',0,['কিচেন','সার্ভিস','ডেলিভারি','ওয়ার্কশপ','প্যাকিং']],['date','তারিখ','date',1],['st','অবস্থা','sel',0,['বাকি','সম্পন্ন']]]};
+for(const k of['faddon','ftask']){if(!KEYS.includes(k))KEYS.push(k);D.items[k]??={}}
+MODS.cfair.f.push(['did','বিক্রি হওয়া ডিজাইন','ref:cdes'],N('qty','বিক্রি পিস'));
+MODS.fcater.f.push(['adate','অগ্রিমের তারিখ','dateo']);MODS.corder.f.push(['adate','অগ্রিমের তারিখ','dateo']);
+MODS.fplat.f.push(['from','অর্ডার শুরুর তারিখ','dateo'],['to','অর্ডার শেষের তারিখ','dateo'],N('recv','হাতে পাওয়া টাকা'));
+const matched=r=>add(R('forder').filter(o=>o.plat===r.name&&o.st!=='বাতিল'&&o.date>=(r.from||r.date)&&o.date<=(r.to||r.date)),o=>o.total);
+EX.fplat=[['অর্ডারে তোলা আছে',r=>fmt(matched(r))],['নিট পাওনা',r=>fmt((r.gross||0)-(r.comm||0)-(r.recv||0))]];
+/* 2: consignment and fair pieces leave product stock */
+function sync(){const want={},put1=(id,did,q,date)=>{const p=D.items.cdes[did]?.pid;if(p&&D.items.products[p]&&!D.items.products[p].del&&q>0)want[id]={pid:p,qty:q,date}};
+ R('cconsign').forEach(r=>put1('CS-'+r.id,r.did,(r.qty||0)-(r.ret||0),r.date));R('cfair').forEach(r=>put1('FR-'+r.id,r.did,+r.qty||0,r.date));
+ for(const[id,w]of Object.entries(want)){const o=D.items.adjust[id];if(!o||o.del||o.qty!==w.qty||o.pid!==w.pid||o.date!==w.date){if(o?.del)delete D.items.adjust[id];put('adjust',{id,...w,kind:'বিয়োগ',reason:'অন্যান্য',note:'কনসাইনমেন্ট/মেলা'})}}
+ R('adjust').filter(a=>/^(CS|FR)-/.test(a.id)&&!want[a.id]).forEach(a=>rm('adjust',a.id))}
+/* 3 and 4: accounts */
+ACC[2220]=['গ্রাহক অগ্রিম','L'];
+const base=lines;lines=function(){const cat=R('fcater'),ord=R('corder'),skip=new Set([...cat,...ord,...R('fplat')].map(x=>x.id)),L=base().filter(l=>!skip.has(l.id));
+ const j=(d,src,x,dr,cr,a)=>{a=Math.round((a||0)*100)/100;if(a>0)L.push({d,src,id:x.id,memo:x.name||'',dr,cr,a})};
+ const adv=(x,src,done)=>{const a=+x.advance||0,d=x.adate||(x.u?new Date(x.u).toISOString().slice(0,10):today());j(d,src+' অগ্রিম',x,1000,2220,a);if(done){j(x.date,src,x,2220,4000,Math.min(a,x.total||0));j(x.date,src,x,1000,4000,(x.total||0)-a)}};
+ cat.forEach(x=>adv(x,'ক্যাটারিং',x.st==='সম্পন্ন'));ord.forEach(x=>adv(x,'কাস্টম অর্ডার',x.st==='ডেলিভারড'));
+ R('fplat').forEach(x=>{j(x.date,'প্ল্যাটফর্ম বিক্রি',x,1100,4000,(x.gross||0)-matched(x));j(x.date,'প্ল্যাটফর্ম কমিশন',x,6900,1100,x.comm);j(x.date,'প্ল্যাটফর্ম আদায়',x,1000,1100,x.recv)});return L};
+/* more options */
+const cfg=()=>D.items.fcfg.main||{};
+V.floyal=()=>{const m={};R('forder').filter(o=>o.phone&&o.st!=='বাতিল').forEach(o=>{const r=m[o.phone]??={n:'',c:0,t:0};r.n=o.cust||r.n;r.c++;r.t+=o.total});const rate=+cfg().pts||1;
+ return`<h2>লয়্যালটি পয়েন্ট</h2><div class=card><div class=row2><div><label>প্রতি ১০০ টাকায় পয়েন্ট</label><input type=number min=0 id=ptsin value="${rate}"></div></div></div><div class=card><div class=fsc><table><tr><th>গ্রাহক</th><th>ফোন</th><th>অর্ডার</th><th>মোট</th><th>পয়েন্ট</th></tr>${Object.entries(m).sort((a,b)=>b[1].t-a[1].t).map(([p,r])=>`<tr><td>${esc(r.n)}</td><td>${esc(p)}</td><td>${r.c}</td><td>${fmt(r.t)}</td><td>${Math.floor(r.t/100*rate)}</td></tr>`).join('')}</table></div></div>`};
+V.fcard=()=>`<h2>প্রিন্ট মেনু কার্ড</h2><div class=card><button class=btn id=mprint>মেনু কার্ড প্রিন্ট করুন</button></div>`;
+document.addEventListener('change',e=>{if(e.target.id==='ptsin'){put('fcfg',{...cfg(),id:'main',pts:+e.target.value});render()}});
+document.addEventListener('click',e=>{if(e.target.id!=='mprint')return;const w=window.open('','_blank');if(!w)return alert('পপ-আপ অনুমতি দিন।');const items=R('fmenu').filter(m=>m.avail!=='না'),cats=[...new Set(items.map(m=>m.cat))];
+ w.document.write(`<meta charset=utf-8><meta name=viewport content="width=device-width"><title>Menu</title><body style="font:15px sans-serif;max-width:600px;margin:auto;padding:16px"><h1 style="text-align:center">${esc(D.biz.name)}</h1>${cats.map(c=>`<h2>${esc(tr(c))}</h2><table width=100%>${items.filter(m=>m.cat===c).map(m=>`<tr><td>${esc(m.name)}<br><small>${esc(m.desc||'')}</small></td><td align=right>${fmt(m.price)}</td></tr>`).join('')}</table>`).join('')}`);w.document.close();w.print()});
+const _r=render;render=function(){try{sync()}catch(e){console.error(e)}return _r.apply(this,arguments)};
+const W=`অ্যাড-অন রেসিপি=Add-on recipes;অ্যাড-অনের নাম=Add-on name;খাবার=Food;উপকরণ=Ingredient;পরিমাণ=Quantity;স্টাফ টাস্ক=Staff tasks;কাজ=Task;কর্মচারী=Employee;বিভাগ=Area;কিচেন=Kitchen;সার্ভিস=Service;ডেলিভারি=Delivery;ওয়ার্কশপ=Workshop;প্যাকিং=Packing;তারিখ=Date;অবস্থা=Status;বাকি=Pending;সম্পন্ন=Done;বিক্রি হওয়া ডিজাইন=Design sold;বিক্রি পিস=Pieces sold;অগ্রিমের তারিখ=Advance date;অর্ডার শুরুর তারিখ=Orders from;অর্ডার শেষের তারিখ=Orders to;হাতে পাওয়া টাকা=Money received;অর্ডারে তোলা আছে=Already in orders;নিট পাওনা=Net receivable;প্ল্যাটফর্ম=Platform;লয়্যালটি পয়েন্ট=Loyalty points;প্রতি ১০০ টাকায় পয়েন্ট=Points per 100 taka;গ্রাহক=Customer;ফোন=Phone;অর্ডার=Orders;মোট=Total;পয়েন্ট=Points;প্রিন্ট মেনু কার্ড=Print menu card;মেনু কার্ড প্রিন্ট করুন=Print the menu card;গ্রাহক অগ্রিম=Customer advance`;
+W.split(';').forEach(p=>{const[k,v]=p.split('=');EN[k]??=v});
+applyCfg();
+const nav=window.NAVALL||NAVG,at=(g,items)=>{const x=nav.find(n=>n[0]===g);x[1].splice(x[1].length-1,0,...items)};
+at('ফুড বিজনেস',[['faddon','➕','অ্যাড-অন রেসিপি'],['ftask','☑️','স্টাফ টাস্ক'],['floyal','🏅','লয়্যালটি পয়েন্ট'],['fcard','🖨️','প্রিন্ট মেনু কার্ড']]);
+render();
+})();
+</script>
+<script>
+/* ===== Responsive layout for phones, tablets and large screens (screen only; printing is unchanged) ===== */
+(()=>{
+const s=document.createElement('style');
+s.textContent=`@media screen{
+html,body{max-width:100%;overflow-x:clip}
+main{min-width:0;flex:1}
+img,video,canvas{max-width:100%}
+input,select,textarea{max-width:100%}
+.cols>*,.grid>*,.row>*,.row2>*,.bar>*,.mkr>*,.mk,main div[style*="grid"]>*{min-width:0}
+h2,.card,.note,.sub{overflow-wrap:break-word}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wrap td{min-width:6.5em}
+.wrap td:has(>input[type=checkbox]:only-child){min-width:0}
+.wrap th{white-space:nowrap}
+.bar select{min-width:96px}
+.chart{overflow-x:auto}
+.chart>div{min-width:24px}
+}
+@media screen and (min-width:761px) and (max-width:1100px){
+nav{width:220px;flex:none}
+main{padding:22px 20px 80px}
+}
+@media screen and (max-width:760px){
+main{padding:14px 12px 90px}
+h2{font-size:23px}
+.cols{grid-template-columns:1fr!important}
+.mkr{grid-template-columns:1fr 1fr!important}
+form.row textarea,form[data-f] textarea{width:100%}form.row>div:has(textarea){grid-column:1/-1}
+.mk{padding:9px 8px}.mk b{font-size:clamp(13px,4vw,19px)!important;overflow-wrap:anywhere}.stat b{font-size:clamp(17px,5.4vw,24px)!important;overflow-wrap:anywhere}
+.bar>input,.bar>select{flex:1 1 140px;width:auto}
+input,select,textarea{font-size:16px!important}
+#mb{padding-top:max(12px,env(safe-area-inset-top))}
+}
+@media screen and (max-width:360px){
+.grid,.row,.row2,.mkr{grid-template-columns:1fr!important}
+.card{padding-left:14px;padding-right:14px}
+.card.wrap{padding:0}
+}
+@media screen and (pointer:coarse){
+.btn,nav button,select,input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]){min-height:42px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
+@media print{#docv .sheet{zoom:1!important;width:auto!important}}`;
+document.head.appendChild(s);
+
+/* printable documents keep their page layout and are scaled to fit a narrow screen */
+const fit=()=>{const v=document.getElementById('docv');if(!v)return;for(const p of v.querySelectorAll('.sheet')){p.style.zoom='';p.style.width='';
+ const cs=getComputedStyle(v),room=v.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),need=Math.max(p.scrollWidth,v.clientWidth<700?640:0);
+ if(need>room){p.style.width=need+'px';p.style.maxWidth='none';p.style.margin='0';p.style.zoom=(room/need).toFixed(3);p.style.marginInline='auto'}}};
+let t;const later=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{mo.disconnect();fit();watch()})};
+const mo=new MutationObserver(later),watch=()=>mo.observe(document.body,{childList:true,subtree:false});
+watch();
+const _open=docOpen;docOpen=function(...a){const r=_open(...a);later();const v=document.getElementById('docv');if(v)new MutationObserver((m,o)=>{if(!v.isConnected)return o.disconnect();later()}).observe(v,{childList:true,subtree:true});return r};
+addEventListener('resize',later);addEventListener('orientationchange',later);
+})();
+</script>
+<script>
+/* ===== Fashion business + more options (added on top; nothing above is changed) ===== */
+(()=>{
+const T=(k,l,r)=>[k,l,'text',r?1:0],N=(k,l)=>[k,l,'number'],S=(k,l,o)=>[k,l,'sel',0,o],DT=(k,l)=>[k,l,'date',1],D2=(k,l)=>[k,l,'dateo'],I=['img','ছবি','img'];
+const R=c=>Object.values(D.items[c]||{}).filter(r=>!r.del),add=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),n=v=>+v||0;
+const PM=()=>['Cash','bKash','Nagad','Rocket','Bank','Card'],SIZE=['Free','XS','S','M','L','XL','XXL','3XL','36','38','40','42','44','46'];
+const COLOR=['সাদা','কালো','লাল','মেরুন','নীল','নেভি ব্লু','সবুজ','হলুদ','কমলা','গোলাপি','বেগুনি','বাদামি','ধূসর','সোনালি','বহুরঙা'];
+const GAR=['সালোয়ার কামিজ','থ্রি পিস','কুর্তি','ব্লাউজ','শাড়ি','গাউন','লেহেঙ্গা','বোরখা / আবায়া','পাঞ্জাবি','শার্ট','প্যান্ট','স্যুট / ব্লেজার','বাচ্চাদের পোশাক','অন্যান্য'];
+const FAB=['সুতি','সিল্ক','জামদানি','মসলিন','খাদি','লিনেন','জর্জেট','শিফন','ডেনিম','ভেলভেট','ক্রেপ','অন্যান্য'];
+const HST=['অর্ডার নেওয়া','কাটিং','সেলাই','হাতের কাজ','ট্রায়াল','প্রস্তুত','ডেলিভারড','বাতিল'],AST=['জমা নেওয়া','কাজ চলছে','প্রস্তুত','সম্পন্ন','বাতিল'];
+const M={
+hcol:['ফ্যাশন কালেকশন',[T('name','কালেকশনের নাম',1),S('season','উপলক্ষ',['ঈদ','পূজা','পহেলা বৈশাখ','শীত','গ্রীষ্ম','বিয়ের মৌসুম','অন্যান্য']),DT('date','প্রকাশের তারিখ'),N('budget','বাজেট'),S('st','অবস্থা',['পরিকল্পনা','তৈরি হচ্ছে','প্রকাশিত','শেষ']),T('note','নোট')]],
+hdes:['ফ্যাশন ডিজাইন',[T('name','ডিজাইনের নাম / কোড',1),['pid','স্টকের পণ্য','ref:products'],['cid','কালেকশন','ref:hcol'],S('cat','পোশাক',GAR),S('fabric','কাপড়',FAB),S('color','রং',COLOR),N('cfab','কাপড় খরচ'),N('cmake','তৈরি খরচ'),N('cother','অন্যান্য খরচ'),N('price','বিক্রয়মূল্য'),S('st','অবস্থা',['আইডিয়া','নমুনা তৈরি','বিক্রিতে আছে','বন্ধ']),T('care','ধোয়া ও যত্ন'),I]],
+hvar:['সাইজ ও রঙের স্টক',[['did','ডিজাইন','ref:hdes',1],S('size','সাইজ',SIZE),S('color','রং',COLOR),N('qty','মোট তৈরি'),N('sold','বিক্রি হয়েছে'),N('min','ন্যূনতম স্টক'),T('note','নোট')]],
+hmeas:['গ্রাহকের মাপ',[T('name','গ্রাহকের নাম',1),T('phone','ফোন'),DT('date','তারিখ'),S('garment','পোশাক',GAR),S('unit','একক',['ইঞ্চি','সেমি']),T('len','লম্বা'),T('chest','বুক'),T('waist','কোমর'),T('hip','হিপ'),T('shoulder','কাঁধ'),T('sleeve','হাতা'),T('neck','গলা'),T('bottom','মুহুরি / ঘের'),T('note','বিশেষ নির্দেশনা')]],
+horder:['টেইলরিং অর্ডার',[T('no','অর্ডার নং'),DT('date','অর্ডারের তারিখ'),T('name','গ্রাহকের নাম',1),T('phone','ফোন'),S('garment','পোশাক',GAR),['did','ডিজাইন','ref:hdes'],['mid','মাপ','ref:hmeas'],['fid','কাপড় (নিজের স্টক থেকে)','ref:hfab'],N('fqty','কাপড় লাগবে'),N('qty','পিস'),N('total','মোট মূল্য'),N('advance','অগ্রিম'),S('pm','পেমেন্ট',PM()),D2('adate','অগ্রিমের তারিখ'),D2('trial','ট্রায়ালের তারিখ'),D2('due','ডেলিভারির তারিখ'),D2('ddate','ডেলিভারি হয়েছে'),T('tailor','টেইলর / কারিগর'),S('st','অবস্থা',HST),T('detail','ডিজাইনের বিবরণ'),I]],
+halter:['অল্টারেশন',[T('name','গ্রাহকের নাম',1),T('phone','ফোন'),DT('date','জমার তারিখ'),T('item','কোন পোশাক',1),T('issue','কী ঠিক করতে হবে',1),D2('due','ফেরতের তারিখ'),N('charge','চার্জ'),S('pm','পেমেন্ট',PM()),S('st','অবস্থা',AST)]],
+htailor:['টেইলরের কাজ ও মজুরি',[T('name','টেইলর / কারিগর',1),DT('date','তারিখ'),T('work','কাজ / পোশাক',1),N('qty','দেওয়া পিস'),N('got','জমা পাওয়া পিস'),N('rate','পিস প্রতি মজুরি'),N('paid','মজুরি দেওয়া'),S('pm','পেমেন্ট',PM()),D2('due','জমার তারিখ')]],
+hfab:['কাপড় ও উপকরণ',[T('name','কাপড় / উপকরণ',1),S('unit','একক',['গজ','মিটার','পিস','রোল','কেজি','ডজন']),N('open','প্রারম্ভিক স্টক'),N('cost','একক মূল্য'),N('min','ন্যূনতম স্টক'),T('supplier','সরবরাহকারী')]],
+hbuy:['কাপড় ক্রয়',[DT('date','তারিখ'),['fid','কাপড় / উপকরণ','ref:hfab',1],N('qty','পরিমাণ'),N('cost','একক মূল্য'),S('pm','পেমেন্ট',[...PM(),'বাকি']),T('shop','দোকান / সরবরাহকারী')]]};
+for(const[k,[l,f]]of Object.entries(M)){MODS[k]={l,f};if(!KEYS.includes(k))KEYS.push(k);D.items[k]??={}}
+colN('hdes','img','name','cat','fabric','price','st');
+colN('hmeas','date','name','phone','garment','len','chest','waist','hip','shoulder','sleeve');
+colN('horder','no','name','phone','garment','qty','total','advance','trial','due','st');
 
 /* ---- calculations ---- */
-const P=(c,t)=>`<span class="pill ${c}">${t}</span>`,n=v=>+v||0,late=d=>d&&d<today();
-const month=()=>today().slice(0,7);
-const tMeals=(id,m)=>sum(live('tiffinlog').filter(x=>x.sub===id&&(!m||String(x.date).startsWith(m))),x=>n(x.qty));
-const tDue=r=>tMeals(r.id)*n(r.fcrate)-sum(live('tiffinpay').filter(x=>x.sub===r.id),x=>n(x.amt));
-const catTotal=r=>n(r.persons)*n(r.fcrate)+n(r.extra)-n(r.disc);
-const artWage=r=>Math.max(0,n(r.got)-n(r.rej))*n(r.fcrate);
-const conDue=r=>n(r.soldq)*n(r.fcprice)*(1-n(r.com)/100);
-const balance=v=>v>0.004?P('y',fmt(v)):P('g','নেই');
-const dueP=(r,done)=>done.includes(r.st)?'—':late(r.due)?P('b','বিলম্বিত'):r.due===today()?P('y','আজ'):r.due?esc(r.due):'—';
-const slip=(m,l)=>[l,r=>`<button class="btn alt" data-doc="fcslip|${m}:${r.id}">${l}</button>`];
-const nextBtn=(m,flow)=>['পরের ধাপ',r=>{const i=flow.indexOf(r.st||flow[0]);return i>=0&&i<flow.length-1?`<button class="btn alt" data-fcnext="${m}:${r.id}">${flow[i+1]}</button>`:'—'}];
-const FLOW={foodorder:['নতুন','রান্না হচ্ছে','প্রস্তুত','সম্পন্ন'],customorder:['অর্ডার নেওয়া','ডিজাইন অনুমোদন','কাটিং','তৈরি / সেলাই','ফিনিশিং','প্রস্তুত','সম্পন্ন'],alteration:['জমা নেওয়া','কাজ চলছে','প্রস্তুত','সম্পন্ন']};
-const COLX={
- foodmenu:[['অবশিষ্ট',r=>n(r.qty)-n(r.soldq)-n(r.wasteq)],['বিক্রয়মূল্য',r=>fmt(n(r.soldq)*n(r.fcprice))]],
- foodorder:[nextBtn('foodorder',FLOW.foodorder),slip('foodorder','স্লিপ')],
- tiffin:[['এই মাসের মিল',r=>tMeals(r.id,month())],['এই মাসের বিল',r=>fmt(tMeals(r.id,month())*n(r.fcrate))],['মোট বকেয়া',r=>balance(tDue(r))]],
- catering:[['মোট',r=>fmt(catTotal(r))],['বকেয়া',r=>r.st==='বাতিল'?'—':balance(catTotal(r)-n(r.fcadv)-n(r.fcbal))],slip('catering','মেমো')],
- cartday:[['মোট বিক্রয়',r=>fmt(n(r.fccash)+n(r.fcdig))],['খরচ বাদে',r=>fmt(n(r.fccash)+n(r.fcdig)-n(r.fcexp))],['ক্যাশ পার্থক্য',r=>{if(r.close===undefined||r.close==='')return'—';const d=n(r.close)-(n(r.open)+n(r.fccash)-n(r.fcexp));return Math.abs(d)<.01?P('g','ঠিক আছে'):P('b',(d>0?'+':'')+fmt(d))}]],
- recipe:[slip('recipe','প্রিন্ট')],
- customorder:[['বকেয়া',r=>r.st==='বাতিল'?'—':balance(n(r.amt)-n(r.fcadv)-n(r.fcbal))],['ডেলিভারি',r=>dueP(r,['সম্পন্ন','বাতিল'])],nextBtn('customorder',FLOW.customorder),slip('customorder','মেমো')],
- designlib:[],
- artisan:[['হাতে বাকি (পিস)',r=>Math.max(0,n(r.qty)-n(r.got))],['মজুরি',r=>fmt(artWage(r))],['মজুরি বাকি',r=>balance(artWage(r)-n(r.fcpaid))]],
- consign:[['দোকানে আছে',r=>n(r.qty)-n(r.soldq)-n(r.retq)],['প্রাপ্য',r=>fmt(conDue(r))],['বাকি',r=>balance(conDue(r)-n(r.fcrecv))]],
- measure:[slip('measure','প্রিন্ট')],
- variant:[['মজুদ',r=>{const s=n(r.qty)-n(r.soldq);return s<=0?P('b',s):s<=2?P('y',s):P('g',s)}]],
- alteration:[['ফেরত',r=>dueP(r,['সম্পন্ন','বাতিল'])],nextBtn('alteration',FLOW.alteration),slip('alteration','স্লিপ')],
- collection:[['ডিজাইন',r=>live('designlib').filter(x=>x.col===r.id).length]]
+const used=id=>add(R('horder').filter(o=>o.fid===id&&o.st!=='বাতিল'),o=>o.fqty);
+const fstock=f=>+(n(f.open)+add(R('hbuy').filter(x=>x.fid===f.id),x=>x.qty)-used(f.id)).toFixed(3);
+const fcost=id=>{const b=R('hbuy').filter(x=>x.fid===id),q=add(b,x=>x.qty);return q?add(b,x=>n(x.qty)*n(x.cost))/q:n(D.items.hfab[id]?.cost)};
+const dcost=d=>n(d.cfab)+n(d.cmake)+n(d.cother),wage=r=>n(r.got)*n(r.rate);
+const open=o=>o.st!=='ডেলিভারড'&&o.st!=='বাতিল',aopen=o=>o.st!=='সম্পন্ন'&&o.st!=='বাতিল';
+const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`,late=d=>d&&d<today();
+EX.hcol=[['ডিজাইন',r=>R('hdes').filter(x=>x.cid===r.id).length]];
+EX.hdes=[['প্রতি পিস খরচ',r=>fmt(dcost(r))],['প্রতি পিস লাভ',r=>r.price?fmt(n(r.price)-dcost(r)):'—']];
+EX.hvar=[['মজুদ',r=>{const s=n(r.qty)-n(r.sold);return pill(s<=n(r.min)?'b':'g',s)}]];
+EX.horder=[['বকেয়া',r=>open(r)?fmt(n(r.total)-n(r.advance)):'—'],['পরের ধাপ',r=>open(r)?`<button class="btn alt" data-hnext="horder|${r.id}">${HST[HST.indexOf(r.st||HST[0])+1]}</button>`:'—']];
+EX.halter=[['ফেরত',r=>!aopen(r)?'—':late(r.due)?pill('b','বিলম্বিত'):esc(r.due||'—')],['পরের ধাপ',r=>aopen(r)?`<button class="btn alt" data-hnext="halter|${r.id}">${AST[AST.indexOf(r.st||AST[0])+1]}</button>`:'—']];
+EX.htailor=[['হাতে বাকি পিস',r=>Math.max(0,n(r.qty)-n(r.got))],['মজুরি',r=>fmt(wage(r))],['মজুরি বাকি',r=>fmt(wage(r)-n(r.paid))]];
+EX.hfab=[['বর্তমান স্টক',r=>`<span class="${fstock(r)<=n(r.min)?'bad':''}">${fstock(r)} ${esc(r.unit||'')}</span>`],['গড় মূল্য',r=>fmt(fcost(r.id))]];
+
+/* ---- accounts (same way as the food and craft parts: recorded money goes to the books by itself) ---- */
+ACC[2210]=['ফ্যাশন অর্ডার অগ্রিম','L'];
+const base=lines;lines=function(){const L=base(),pay=m=>m==='বাকি'?2000:['bKash','Nagad','Rocket'].includes(m)?1010:['Bank','Card'].includes(m)?1020:1000;
+ const j=(d,src,x,dr,cr,a,memo)=>{a=Math.round((a||0)*100)/100;if(a>0)L.push({d:d||today(),src,id:x.id,memo:memo||x.name||'',dr,cr,a})};
+ R('horder').filter(o=>o.st!=='বাতিল').forEach(o=>{const a=n(o.advance);j(o.adate||o.date,'ফ্যাশন অগ্রিম',o,pay(o.pm),2210,a);
+  if(o.st==='ডেলিভারড'){const d=o.ddate||o.due||o.date,t=n(o.total);j(d,'ফ্যাশন বিক্রি',o,2210,4000,Math.min(a,t));j(d,'ফ্যাশন বিক্রি',o,pay(o.pm),4000,t-a);if(o.fid)j(d,'ফ্যাশন কাপড় খরচ',o,5000,1300,n(o.fqty)*fcost(o.fid))}});
+ R('halter').filter(x=>x.st==='সম্পন্ন').forEach(x=>j(x.due||x.date,'অল্টারেশন',x,pay(x.pm),4000,x.charge));
+ R('htailor').forEach(x=>j(x.date,'টেইলর মজুরি',x,6300,pay(x.pm),x.paid));
+ R('hfab').forEach(f=>j((f.u?new Date(f.u).toISOString():today()).slice(0,10),'কাপড় ওপেনিং',f,1300,3000,n(f.open)*n(f.cost)));
+ R('hbuy').forEach(x=>j(x.date,'কাপড় ক্রয়',x,1300,pay(x.pm),n(x.qty)*n(x.cost),D.items.hfab[x.fid]?.name));return L};
+
+/* ---- dashboard and shopping list ---- */
+const card=(l,v)=>`<div class=card><div>${l}</div><h2>${v}</h2></div>`;
+const tbl=(h,r)=>`<div class=fsc><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')||'<tr><td>তথ্য নেই</td></tr>'}</table></div>`;
+V.hdash=()=>{const O=R('horder').filter(o=>o.st!=='বাতিল'),op=O.filter(open),m=today().slice(0,7),done=O.filter(o=>o.st==='ডেলিভারড'&&String(o.ddate||o.due||o.date).startsWith(m)),soon=addD(today(),7);
+ return`<h2>ফ্যাশন ড্যাশবোর্ড</h2><div class=fg>${card('খোলা অর্ডার',op.length)}${card('অর্ডারের বকেয়া',fmt(add(op,o=>n(o.total)-n(o.advance))))}${card('এই মাসের ডেলিভারি',fmt(add(done,o=>o.total)))}${card('খোলা অল্টারেশন',R('halter').filter(aopen).length)}${card('মজুরি বাকি',fmt(add(R('htailor'),x=>wage(x)-n(x.paid))))}</div>
+ <div class=card><b>৭ দিনের ট্রায়াল ও ডেলিভারি</b>${tbl(['গ্রাহক','পোশাক','ট্রায়াল','ডেলিভারি','অবস্থা'],op.filter(o=>(o.due&&o.due<=soon)||(o.trial&&o.trial>=today()&&o.trial<=soon)).sort((a,b)=>String(a.due).localeCompare(String(b.due))).map(o=>[esc(o.name),esc(o.garment||''),o.trial||'—',late(o.due)?pill('b',o.due):o.due||'—',esc(o.st||'')]))}</div>
+ <div class=card><b>কম স্টক (সাইজ ও রং)</b>${tbl(['ডিজাইন','সাইজ','রং','মজুদ'],R('hvar').filter(v=>n(v.qty)-n(v.sold)<=n(v.min)).map(v=>[esc(D.items.hdes[v.did]?.name||''),esc(v.size||''),esc(v.color||''),n(v.qty)-n(v.sold)]))}</div>`};
+V.hshop=()=>`<h2>কাপড় কেনার তালিকা</h2><div class=card>${tbl(['নাম','বর্তমান স্টক','কিনতে হবে','আনুমানিক খরচ'],R('hfab').filter(f=>fstock(f)<=n(f.min)).map(f=>{const q=+Math.max(0,n(f.min)*2-fstock(f)).toFixed(3);return[esc(f.name),fstock(f)+' '+esc(f.unit||''),q,fmt(q*fcost(f.id))]}))}</div>`;
+
+/* ---- WhatsApp message on orders ---- */
+const wa=p=>{let d=String(p||'').replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g,'');if(d.length===11&&d[0]==='0')d='88'+d;return d.length>=10?d:''};
+const hello=r=>'আসসালামু আলাইকুম '+(r.name||'')+', '+(D.biz.name||'')+' থেকে বলছি।';
+const MSG={
+ horder:r=>`${hello(r)}\nঅর্ডার: ${r.garment||''}\nমোট: ${fmt(n(r.total))}\nবকেয়া: ${fmt(open(r)?n(r.total)-n(r.advance):0)}\nট্রায়াল: ${r.trial||'—'}\nডেলিভারি: ${r.due||'—'}\nঅবস্থা: ${r.st||''}`,
+ halter:r=>`${hello(r)}\n${r.item}: ${r.st||''}\nফেরতের তারিখ: ${r.due||'—'}`,
+ corder:r=>`${hello(r)}\nঅর্ডার: ${r.detail||r.type||''}\nমোট: ${fmt(n(r.total))}\nডেলিভারি: ${r.due||'—'}\nঅবস্থা: ${r.st||''}`,
+ fcater:r=>`${hello(r)}\nঅনুষ্ঠান: ${r.event||''}, ${r.date}\nঅতিথি: ${r.guests||''}\nমোট: ${fmt(n(r.total))}\nঅগ্রিম: ${fmt(n(r.advance))}`,
+ ftiffin:r=>`${hello(r)}\nবাকি মিল: ${n(r.meals)-n(r.done)}\nবকেয়া: ${fmt(n(r.meals)*n(r.rate)-n(r.paid))}`
 };
-for(const k in COLX)EX[k]=[...COLX[k],...(EX[k]||[])];
+for(const m in MSG)(EX[m]??=[]).push(['WhatsApp',r=>wa(r.phone)?`<a class="btn alt" target=_blank rel=noopener href="https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(MSG[m](r))}">মেসেজ</a>`:'—']);
+document.addEventListener('click',e=>{const v=e.target.dataset?.hnext;if(!v)return;const[m,id]=v.split('|'),r=D.items[m][id];if(!r)return;const F=m==='horder'?HST:AST,st=F[F.indexOf(r.st||F[0])+1];if(!st)return;
+ put(m,{...r,st,...(m==='horder'&&st==='ডেলিভারড'&&!r.ddate?{ddate:today()}:{})});render()});
 
-/* ---- posting money into accounts (used by "হিসাবে পোস্ট") ---- */
-const acc4=(id,date,memo,amt,pm,jr,payK)=>amt>0?[jr(id,date,memo,payK(pm||'Cash'),4200,n(amt))]:[];
-window.__fcw={
- foodorder:(r,id,jr,payK,ex)=>r.st==='বাতিল'||r.pst!=='পরিশোধিত'?[]:[...acc4(id,r.date,'খাবারের অর্ডার: '+r.name,r.amt,r.pm,jr,payK),...(n(r.fcfee)>0?[ex(id+'_fee',r.date,'প্ল্যাটফর্ম কমিশন: '+r.otype,'অন্যান্য',n(r.fcfee),r.pm)]:[])],
- tiffinpay:(r,id,jr,payK)=>acc4(id,r.date,'মিল বিল: '+(D.items.tiffin[r.sub]?.name||''),r.amt,r.pm,jr,payK),
- tablebook:(r,id,jr,payK)=>r.st==='বাতিল'?[]:acc4(id,r.date,'টেবিল বুকিং অগ্রিম: '+r.name,r.fcadv,r.pm,jr,payK),
- catering:(r,id,jr,payK)=>r.st==='বাতিল'?[]:[...acc4(id+'_adv',r.date,'ক্যাটারিং অগ্রিম: '+r.name,r.fcadv,r.pm,jr,payK),...acc4(id+'_bal',r.baldate||r.edate||r.date,'ক্যাটারিং আদায়: '+r.name,r.fcbal,r.pm,jr,payK)],
- customorder:(r,id,jr,payK)=>r.st==='বাতিল'?[]:[...acc4(id+'_adv',r.date,'কাস্টম অর্ডার অগ্রিম: '+r.name,r.fcadv,r.pm,jr,payK),...acc4(id+'_bal',r.baldate||r.due||r.date,'কাস্টম অর্ডার আদায়: '+r.name,r.fcbal,r.pm,jr,payK)],
- cartday:(r,id,jr,payK,ex)=>[...acc4(id+'_cash',r.date,'কার্ট নগদ বিক্রয়: '+r.name,r.fccash,'Cash',jr,payK),...acc4(id+'_dig',r.date,'কার্ট মোবাইল বিক্রয়: '+r.name,r.fcdig,'bKash',jr,payK),...(n(r.fcexp)>0?[ex(id+'_exp',r.date,'কার্ট খরচ: '+r.name,'অন্যান্য',n(r.fcexp),'Cash')]:[])],
- artisan:(r,id,jr,payK,ex)=>n(r.fcpaid)>0?[ex(id,r.date,'কারিগর মজুরি: '+r.name,'বেতন',n(r.fcpaid),r.pm||'Cash')]:[],
- consign:(r,id,jr,payK)=>acc4(id,r.date,'শো-রুম থেকে আদায়: '+r.name,r.fcrecv,r.pm,jr,payK),
- alteration:(r,id,jr,payK)=>r.st==='বাতিল'||r.pst!=='পরিশোধিত'?[]:acc4(id,r.date,'অল্টারেশন চার্জ: '+r.name,r.amt,r.pm,jr,payK)
-};
+/* ---- more choices in dropdowns, and the owner can add their own with + ---- */
+const field=k=>{const[m,f]=k.split('.');return MODS[m]?.f.find(x=>x[0]===f)};
+for(const[k,label,more]of[
+ ['fcater.event','ইভেন্টের ধরন',['গায়ে হলুদ','আকিকা','সেমিনার','পিকনিক','ইফতার পার্টি']],
+ ['fplat.name','ডেলিভারি প্ল্যাটফর্ম',['Foodi','Instagram']],
+ ['cqc.defect','ক্রাফট ত্রুটি',['দাগ','জোড়া খোলা','বাঁকা হওয়া']],
+ ['ctool.kind','যন্ত্রপাতির ধরন',['সেলাই মেশিন','রং ও ব্রাশ','ড্রিল']],
+ ['cship.pack','ক্রাফট প্যাকেজিং',['পাটের ব্যাগ','কাগজের বাক্স','ফোম শিট']],
+ ['cdes.occasion','ক্রাফট উপলক্ষ',['জন্মদিন','গৃহপ্রবেশ','বিবাহবার্ষিকী','ভ্যালেন্টাইন']],
+ ['cdes.room','ব্যবহারের জায়গা',['রান্নাঘর','বারান্দা','বাচ্চাদের ঘর','প্রবেশপথ']],
+ ['fing.unit','উপকরণের একক',['হালি','বোতল','বস্তা','কার্টন']],
+ ['ftiffin.meal','টিফিন বেলা',['৩ বেলা','ইফতার','সেহরি']],
+ ['ftable.st','টেবিলের অবস্থা',['বন্ধ']],
+ ['ftask.area','স্টাফের বিভাগ',['কাউন্টার','স্টোর','শো-রুম','ফুড কার্ট']],
+ ['ckiln.fire','পোড়ানোর ধরন',['রাকু','লাস্টার','ডেকাল']],
+ ['ctool.cond','যন্ত্রপাতির অবস্থা',['বাতিল']],
+ ['hcol.season','ফ্যাশন উপলক্ষ',['ভ্যালেন্টাইন','স্বাধীনতা দিবস','বিজয় দিবস','বর্ষা','বসন্ত']],
+ ['hdes.cat','ফ্যাশন পোশাক',[]],['hdes.fabric','কাপড়ের ধরন',['অর্গাঞ্জা','টিস্যু','নেট']],['hdes.color','ডিজাইনের রং',[]],
+ ['hvar.size','পোশাকের সাইজ',['4XL','48','50','২-৩ বছর','৪-৫ বছর','৬-৭ বছর','৮-৯ বছর']],['hvar.color','স্টকের রং',[]],
+ ['hmeas.garment','মাপের পোশাক',[]],['horder.garment','অর্ডারের পোশাক',[]],['hfab.unit','কাপড়ের একক',[]]]){
+ const F=field(k);if(!F||F[2]!=='sel')continue;
+ if(DEFO[k]){for(const v of more)if(!DEFO[k].includes(v))DEFO[k].push(v)}else F[4]=[...new Set([...F[4],...more])];
+ LISTS[k]=label}
+applyCfg();
 
-/* ---- printed slips ---- */
-DOCS.fcslip=key=>{const[m,id]=key.split(':'),r=D.items[m]?.[id];if(!r)return null;
- const rows=MODS[m].f.filter(([k,,t])=>t!=='img'&&t!=='area'&&!['fcfee'].includes(k)&&r[k]!==undefined&&r[k]!=='').map(([k,l,t])=>[l,esc(t.startsWith('ref:')?D.items[t.slice(4)]?.[r[k]]?.name||'':MONEY.includes(k)?fmt(r[k]):r[k])]);
- if(m==='catering')rows.push(['মোট',fmt(catTotal(r))],['বকেয়া',fmt(catTotal(r)-n(r.fcadv)-n(r.fcbal))]);
- if(m==='customorder')rows.push(['বকেয়া',fmt(n(r.amt)-n(r.fcadv)-n(r.fcbal))]);
- const long=MODS[m].f.filter(([k,,t])=>t==='area'&&r[k]).map(([k,l])=>`<p><b>${l}</b><br>${esc(r[k]).replace(/\n/g,'<br>')}</p>`).join('');
- return['fcs',`<div class=hd><div class=who>${hdr()}</div><div class=ti><h1>${MODS[m].l}</h1></div></div><table>${rows.map(([a,b])=>`<tr><th style="text-align:left;width:40%">${a}</th><td>${b}</td></tr>`).join('')}</table>${long}`]};
+/* ---- menu ---- */
+const nav=window.NAVALL||NAVG,at=nav.findIndex(g=>g[0]==='ক্রাফট বিজনেস');
+nav.splice(at<0?1:at+1,0,['ফ্যাশন বিজনেস',[['hdash','👗','ফ্যাশন ড্যাশবোর্ড'],['horder','🧵','টেইলরিং অর্ডার'],['hmeas','📏','গ্রাহকের মাপ'],['hdes','🎨','ফ্যাশন ডিজাইন'],['hcol','✨','ফ্যাশন কালেকশন'],['hvar','👕','সাইজ ও রঙের স্টক'],['hfab','🧶','কাপড় ও উপকরণ'],['hbuy','🛍️','কাপড় ক্রয়'],['hshop','📝','কাপড় কেনার তালিকা'],['halter','✂️','অল্টারেশন'],['htailor','🪡','টেইলরের কাজ ও মজুরি']]]);
 
-/* ---- extra bars on some screens ---- */
-const withBar=(k,bar)=>{V[k]=()=>mod(k).replace('</h2>',()=>'</h2>'+bar())};
-withBar('tiffinlog',()=>`<div class=bar><button class=btn data-fc=meals>আজকের সব চলমান গ্রাহকের মিল যোগ করুন</button></div>`);
-const dishes=()=>[...live('foodmenu').filter(x=>x.date===today()).map(x=>[x.name,n(x.fcprice)]),...live('products').map(x=>[x.name,n(x.price)])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
-withBar('foodorder',()=>`<div class=bar><select id=fcdish style="flex:1;min-width:180px"><option value="">মেনু থেকে খাবার যোগ করুন…</option>${dishes().map(([a,b])=>`<option value="${esc(a)}" data-p="${b}">${esc(a)} · ${fmt(b)}</option>`).join('')}</select><button class="btn alt" data-v=kitchen>কিচেন স্ক্রিন</button></div>`);
-V.kitchen=()=>{const L=live('foodorder').filter(r=>!['সম্পন্ন','বাতিল'].includes(r.st)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
- return`<h2>কিচেন স্ক্রিন</h2><p class=sub>যে অর্ডারগুলো এখনো শেষ হয়নি।</p><div class=grid>${L.map(r=>`<div class=card style="margin:0"><b>${esc(r.no||r.name)}</b> ${P(r.st==='প্রস্তুত'?'g':r.st==='রান্না হচ্ছে'?'y':'b',r.st||'নতুন')}<p class=sub>${esc(r.name)} · ${esc(r.otype||'')}${r.table?' · টেবিল '+esc(r.table):''}${r.time?' · '+esc(r.time):''} · ${esc(r.date)}</p><p>${esc(r.items||'').replace(/\n/g,'<br>')}</p>${nextBtn('foodorder',FLOW.foodorder)[1](r)}</div>`).join('')||'<div class=card>এখন কোনো অর্ডার বাকি নেই।</div>'}</div>`};
-
-document.addEventListener('change',e=>{const t=e.target;if(t.id!=='fcdish'||!t.value)return;const o=t.selectedOptions[0],form=document.querySelector('form[data-f=foodorder]');if(!form)return;
- const box=form.elements.items,amt=form.elements.amt;box.value+=(box.value&&!box.value.endsWith('\n')?'\n':'')+o.value+' × 1';amt.value=n(amt.value)+n(o.dataset.p);t.value=''});
-document.addEventListener('click',e=>{const d=e.target.dataset||{};
- if(d.fcnext){const[m,id]=d.fcnext.split(':'),r=D.items[m][id];if(!r)return;const F=FLOW[m],i=F.indexOf(r.st||F[0]);if(i<F.length-1){put(m,{...r,st:F[i+1]});render()}}
- if(d.fc==='meals'){const t=today(),done=new Set(live('tiffinlog').filter(x=>x.date===t).map(x=>x.sub));let c=0;
-  live('tiffin').filter(r=>r.st==='চলছে'&&r.date<=t&&(!r.until||r.until>=t)&&!done.has(r.id)).forEach(r=>{let id='tl_'+t+'_'+r.id;if(D.items.tiffinlog[id])id+='_2';put('tiffinlog',{id,sub:r.id,date:t,qty:n(r.perday)||1,note:''});c++});
-  alert(c?c+' জন গ্রাহকের মিল যোগ হয়েছে।':'নতুন করে যোগ করার মতো কিছু নেই।');render()}});
-
-/* ---- calendar and dashboard reminders ---- */
-(window.__calExtra??=[]).push(add=>{
- live('catering').filter(x=>x.st!=='বাতিল'&&x.st!=='সম্পন্ন').forEach(x=>add(x.edate,'🍽','ক্যাটারিং: '+x.name,'catering'));
- live('tablebook').filter(x=>x.st==='বুকড').forEach(x=>add(x.date,'🍴','টেবিল বুকিং: '+x.name,'tablebook'));
- live('customorder').filter(x=>x.st!=='বাতিল'&&x.st!=='সম্পন্ন').forEach(x=>add(x.due,'🧵','অর্ডার ডেলিভারি: '+x.name,'customorder'));
- live('alteration').filter(x=>x.st!=='বাতিল'&&x.st!=='সম্পন্ন').forEach(x=>add(x.due,'✂️','অল্টারেশন ফেরত: '+x.name,'alteration'));
- live('collection').filter(x=>x.st!=='প্রকাশিত'&&x.st!=='শেষ').forEach(x=>add(x.date,'👗','কালেকশন প্রকাশ: '+x.name,'collection'))});
-{const d=V.dash;V.dash=()=>d().replace('<div class=grid>',()=>{ensure();const t=today(),soon=addD(t,3),open=x=>x.st!=='বাতিল'&&x.st!=='সম্পন্ন';
- const L=[[live('foodorder').filter(open).length,'টি খাবারের অর্ডার বাকি','kitchen'],[live('tablebook').filter(x=>x.st==='বুকড'&&x.date===t).length,'টি টেবিল বুকিং আজ','tablebook'],[live('catering').filter(x=>open(x)&&x.edate&&x.edate>=t&&x.edate<=addD(t,7)).length,'টি ক্যাটারিং ৭ দিনের মধ্যে','catering'],[live('customorder').filter(x=>open(x)&&x.due&&x.due<=soon).length,'টি কাস্টম অর্ডারের ডেলিভারি সামনে / বিলম্বিত','customorder'],[live('alteration').filter(x=>open(x)&&x.due&&x.due<=soon).length,'টি অল্টারেশন ফেরত দিতে হবে','alteration']].filter(x=>x[0]&&visible(x[2]));
- return(L.length?`<div class="card qa">${L.map(([c,l,v])=>`<button class="pill y" data-v=${v} style="border:0;cursor:pointer;margin:2px">${c} ${l}</button>`).join('')}</div>`:'')+'<div class=grid>'})}
-
-/* ---- menu groups, shown by business type ---- */
-const KINDS=[['home','হোম কিচেন'],['rest','রেস্টুরেন্ট'],['cart','ফুড কার্ট'],['craft','ক্রাফট ব্যবসা'],['fashion','ফ্যাশন ব্যবসা']];
-const GROUPS=[['ফুড ব্যবসা',[['foodorder','🍲','খাবারের অর্ডার (KOT)','home rest cart'],['kitchen','👨‍🍳','কিচেন স্ক্রিন','home rest cart'],['foodmenu','📋','দৈনিক মেনু','home rest cart'],['tiffin','🍱','টিফিন / মিল সাবস্ক্রিপশন','home rest'],['tiffinlog','🛵','দৈনিক মিল ডেলিভারি','home rest'],['tiffinpay','💵','মিল বিল আদায়','home rest'],['tablebook','🍴','টেবিল বুকিং','rest'],['catering','🍽','ক্যাটারিং / ইভেন্ট অর্ডার','home rest'],['cartday','🛒','ফুড কার্ট দৈনিক হিসাব','cart'],['recipe','📖','রেসিপি কার্ড','home rest cart'],['hygiene','🧼','রান্নাঘর পরিচ্ছন্নতা ও তাপমাত্রা','home rest cart'],['wastage','🗑','খাবার অপচয়','home rest cart']]],
- ['ক্রাফট ও ফ্যাশন',[['customorder','🧵','কাস্টম অর্ডার','craft fashion'],['designlib','🎨','ডিজাইন লাইব্রেরি','craft fashion'],['artisan','🧶','কারিগরের কাজ ও মজুরি','craft fashion'],['consign','🏬','শো-রুম / মেলায় দেওয়া মাল','craft fashion'],['measure','📏','গ্রাহকের মাপ','fashion'],['variant','👕','সাইজ ও রঙের স্টক','fashion'],['alteration','✂️','অল্টারেশন / মেরামত','fashion craft'],['collection','👗','কালেকশন / সিজন','fashion craft']]]];
-const need={};GROUPS.forEach(g=>g[1].forEach(x=>need[x[0]]=x[3].split(' ')));
-const kinds=()=>Array.isArray(D.biz.kinds)?D.biz.kinds:KINDS.map(k=>k[0]);
-const visible=v=>!need[v]||need[v].some(k=>kinds().includes(k));
-V.bizkind=()=>`<h2>ব্যবসার ধরন</h2><div class=card><p class=sub>আপনার যে ব্যবসা আছে সেগুলোতে টিক দিন। মেনুতে শুধু সেগুলোর অংশ দেখাবে। টিক তুলে দিলে কোনো তথ্য মুছে যায় না।</p>${KINDS.map(([k,l])=>`<label class=ck style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type=checkbox data-kind=${k} ${kinds().includes(k)?'checked':''} style="width:20px;height:20px;flex:none"> <span>${l}</span></label>`).join('')}</div>
-<div class=note>পণ্য, কাঁচামাল, উপাদান, উৎপাদন ব্যাচ, কস্টিং, POS, স্টক ও হিসাবের আগের মডিউলগুলো সব ধরনের ব্যবসায় ব্যবহার করা যায়। এখানকার অর্ডার ও বিলের টাকা হিসাবে তুলতে "হিসাবে পোস্ট" চাপুন; তা "অন্যান্য আয়" হিসেবে যোগ হয়। একই বিক্রয় POS-এ লিখলে আবার পোস্ট করবেন না।</div>`;
-document.addEventListener('change',e=>{const k=e.target.dataset?.kind;if(!k)return;const s=new Set(kinds());e.target.checked?s.add(k):s.delete(k);D.biz={...D.biz,kinds:[...s]};save();render()});
-OPDENY.push('bizkind');
-{const prev=window.menuApply;window.menuApply=L=>(prev?prev(L):L).map(([g,I])=>[g,I.filter(x=>visible(x[0]))]).filter(([g,I])=>I.length)}
-for(const nav of new Set([NAVG,window.NAVALL||NAVG])){
- let at=nav.findIndex(g=>g[0]==='বিক্রয় ও গ্রাহক');
- for(const[g,I]of GROUPS)if(!nav.some(x=>x[0]===g))nav.splice(++at||nav.length,0,[g,I.map(x=>x.slice(0,3))]);
- const sys=nav.find(g=>g[0]==='সিস্টেম');if(sys&&!sys[1].some(x=>x[0]==='bizkind'))sys[1].unshift(['bizkind','🏪','ব্যবসার ধরন'])}
-
-Object.assign(EN,{"দৈনিক মেনু": "Daily menu", "খাবারের নাম": "Dish name", "বেলা": "Meal time", "সারাদিন": "All day", "সকালের নাস্তা": "Breakfast", "দুপুর": "Lunch", "বিকালের নাস্তা": "Afternoon snack", "রাত": "Dinner", "তৈরি (পরিবেশন)": "Prepared (servings)", "বিক্রি হয়েছে": "Sold", "নষ্ট / বাদ": "Spoiled / discarded", "খাবারের অর্ডার (KOT)": "Food orders (KOT)", "কখন লাগবে (সময়)": "Needed at (time)", "গ্রাহকের নাম": "Customer name", "অর্ডারের ধরন": "Order type", "পার্সেল / টেকঅ্যাওয়ে": "Parcel / takeaway", "ডাইন-ইন": "Dine-in", "হোম ডেলিভারি": "Home delivery", "টেবিল নং": "Table no.", "অর্ডারের খাবার (প্রতি লাইনে একটি)": "Ordered food (one per line)", "মোট টাকা": "Total amount", "প্ল্যাটফর্ম কমিশন": "Platform commission", "রান্না হচ্ছে": "Cooking", "টিফিন / মিল সাবস্ক্রিপশন": "Tiffin / meal subscription", "প্যাকেজ": "Package", "দুপুর + রাত": "Lunch + dinner", "৩ বেলা": "3 meals", "দিনে কয়টি মিল": "Meals per day", "প্রতি মিলের দাম": "Price per meal", "শুরু": "Start", "চলছে": "Running", "নোট (ঝাল কম, অ্যালার্জি ইত্যাদি)": "Note (less spicy, allergy etc.)", "দৈনিক মিল ডেলিভারি": "Daily meal delivery", "মিল সংখ্যা": "Number of meals", "মিল বিল আদায়": "Meal bill collection", "টাকা": "Amount", "টেবিল বুকিং": "Table booking", "কতজন": "Guests", "বুকড": "Booked", "এসেছেন": "Arrived", "আসেননি": "No-show", "ক্যাটারিং / ইভেন্ট অর্ডার": "Catering / event orders", "বুকিংয়ের তারিখ": "Booking date", "অনুষ্ঠানের তারিখ": "Event date", "জনপ্রতি দাম": "Price per head", "অন্যান্য চার্জ": "Other charges", "ছাড় (টাকা)": "Discount (amount)", "পরে পাওয়া": "Received later", "পরের টাকা পাওয়ার তারিখ": "Later payment date", "নিশ্চিত": "Confirmed", "আলোচনা চলছে": "In discussion", "ফুড কার্ট দৈনিক হিসাব": "Food cart daily account", "কার্ট / স্পট": "Cart / spot", "বিক্রেতা": "Seller", "শুরুর ক্যাশ": "Opening cash", "নগদ বিক্রয়": "Cash sales", "বিকাশ / নগদ (মোবাইল) বিক্রয়": "bKash / Nagad (mobile) sales", "দিনের খরচ (নগদ থেকে)": "Day's expense (from cash)", "দিন শেষে গোনা ক্যাশ": "Counted cash at close", "রেসিপি কার্ড": "Recipe cards", "কয়জনের / কয় পিস": "Serves / pieces", "সময় লাগে": "Time needed", "উপকরণ ও পরিমাণ": "Ingredients and quantity", "প্রস্তুত প্রণালী": "Method", "রান্নাঘর পরিচ্ছন্নতা ও তাপমাত্রা": "Kitchen hygiene & temperature", "এলাকা / ফ্রিজ": "Area / fridge", "তাপমাত্রা (°C)": "Temperature (°C)", "ব্যবস্থা দরকার": "Action needed", "যিনি দেখেছেন": "Checked by", "খাবার অপচয়": "Food waste", "কী নষ্ট হলো": "What was wasted", "আনুমানিক ক্ষতি": "Estimated loss", "বেশি রান্না": "Cooked too much", "মেয়াদ শেষ": "Expired", "পচে গেছে": "Rotten", "পুড়ে গেছে": "Burnt", "অর্ডার বাতিল": "Order cancelled", "কাস্টম অর্ডার": "Custom orders", "কাজের ধরন": "Type of work", "হস্তশিল্প": "Handicraft", "পোশাক সেলাই": "Tailoring", "ডিজাইনার পোশাক": "Designer clothing", "উপহার / পার্সোনালাইজড": "Gift / personalised", "কী বানাতে হবে": "What to make", "ডিজাইনের বিবরণ": "Design details", "উপাদান / কাপড়": "Material / fabric", "সাইজ / মাপ": "Size / measurement", "রং": "Colour", "মোট দাম": "Total price", "কারিগর / টেইলর": "Artisan / tailor", "অর্ডার নেওয়া": "Order taken", "ডিজাইন অনুমোদন": "Design approval", "কাটিং": "Cutting", "তৈরি / সেলাই": "Making / stitching", "ফিনিশিং": "Finishing", "নমুনা ছবি": "Sample photo", "ডিজাইন লাইব্রেরি": "Design library", "ডিজাইন কোড / নাম": "Design code / name", "কালেকশন": "Collection", "আইডিয়া": "Idea", "নমুনা তৈরি": "Sample made", "বিক্রিতে আছে": "On sale", "কারিগরের কাজ ও মজুরি": "Artisan work & wages", "কারিগরের নাম": "Artisan name", "কাজ / পণ্য": "Work / product", "দেওয়া হলো (পিস)": "Given (pieces)", "জমা পাওয়া (পিস)": "Received (pieces)", "বাতিল (পিস)": "Rejected (pieces)", "পিস প্রতি মজুরি": "Wage per piece", "মজুরি দেওয়া হলো": "Wage paid", "জমার তারিখ": "Due back", "শো-রুম / মেলায় দেওয়া মাল": "Stock at showroom / fair", "দোকান / মেলা": "Shop / fair", "দেওয়া হলো": "Given", "একক দাম": "Unit price", "কমিশন %": "Commission %", "টাকা পেয়েছি": "Money received", "গ্রাহকের মাপ": "Customer measurements", "পোশাক": "Garment", "সালোয়ার কামিজ": "Salwar kameez", "ব্লাউজ": "Blouse", "পাঞ্জাবি": "Panjabi", "শার্ট": "Shirt", "প্যান্ট": "Trousers", "কুর্তি": "Kurti", "লেহেঙ্গা": "Lehenga", "বোরখা / আবায়া": "Burqa / abaya", "বাচ্চাদের পোশাক": "Children's wear", "ইঞ্চি": "Inch", "সেমি": "cm", "লম্বা": "Length", "বুক": "Chest", "কোমর": "Waist", "হিপ": "Hip", "কাঁধ": "Shoulder", "হাতা": "Sleeve", "গলা": "Neck", "মুহুরি / ঘের": "Hem / inseam", "বিশেষ নির্দেশনা": "Special instructions", "সাইজ ও রঙের স্টক": "Size & colour stock", "সাইজ": "Size", "মোট এসেছে": "Total received", "অল্টারেশন / মেরামত": "Alteration / repair", "কোন জিনিস": "Which item", "কী ঠিক করতে হবে": "What to fix", "ফেরতের তারিখ": "Return date", "জমা নেওয়া": "Received for work", "কাজ চলছে": "In progress", "কালেকশন / সিজন": "Collections / seasons", "কালেকশনের নাম": "Collection name", "উপলক্ষ": "Occasion", "ঈদ": "Eid", "পূজা": "Puja", "পহেলা বৈশাখ": "Pahela Baishakh", "শীত": "Winter", "গ্রীষ্ম": "Summer", "বিয়ের মৌসুম": "Wedding season", "প্রকাশের তারিখ": "Launch date", "পরিকল্পনা": "Planning", "নেই": "None", "বিলম্বিত": "Overdue", "আজ": "Today", "পরের ধাপ": "Next step", "এই মাসের মিল": "Meals this month", "এই মাসের বিল": "This month's bill", "মোট বকেয়া": "Total due", "মেমো": "Memo", "খরচ বাদে": "After expense", "ক্যাশ পার্থক্য": "Cash difference", "হাতে বাকি (পিস)": "Pieces pending", "মজুরি": "Wage", "মজুরি বাকি": "Wage due", "দোকানে আছে": "At the shop", "প্রাপ্য": "Receivable", "মজুদ": "In stock", "ডিজাইন": "Designs", "খাবারের অর্ডার: ": "Food order: ", "প্ল্যাটফর্ম কমিশন: ": "Platform commission: ", "মিল বিল: ": "Meal bill: ", "টেবিল বুকিং অগ্রিম: ": "Table booking advance: ", "ক্যাটারিং অগ্রিম: ": "Catering advance: ", "ক্যাটারিং আদায়: ": "Catering collection: ", "কাস্টম অর্ডার অগ্রিম: ": "Custom order advance: ", "কাস্টম অর্ডার আদায়: ": "Custom order collection: ", "কার্ট নগদ বিক্রয়: ": "Cart cash sales: ", "কার্ট মোবাইল বিক্রয়: ": "Cart mobile sales: ", "কার্ট খরচ: ": "Cart expense: ", "কারিগর মজুরি: ": "Artisan wage: ", "শো-রুম থেকে আদায়: ": "Collected from showroom: ", "অল্টারেশন চার্জ: ": "Alteration charge: ", " · টেবিল ": " · Table ", " জন গ্রাহকের মিল যোগ হয়েছে।": "customers' meals added.", "নতুন করে যোগ করার মতো কিছু নেই।": "Nothing new to add.", "ক্যাটারিং: ": "Catering: ", "টেবিল বুকিং: ": "Table booking: ", "অর্ডার ডেলিভারি: ": "Order delivery: ", "অল্টারেশন ফেরত: ": "Alteration return: ", "কালেকশন প্রকাশ: ": "Collection launch: ", "টি খাবারের অর্ডার বাকি": "food orders pending", "টি টেবিল বুকিং আজ": "table bookings today", "টি ক্যাটারিং ৭ দিনের মধ্যে": "catering events within 7 days", "টি কাস্টম অর্ডারের ডেলিভারি সামনে / বিলম্বিত": "custom order deliveries due / overdue", "টি অল্টারেশন ফেরত দিতে হবে": "alterations to return", "হোম কিচেন": "Home kitchen", "ফুড কার্ট": "Food cart", "ক্রাফট ব্যবসা": "Craft business", "ফ্যাশন ব্যবসা": "Fashion business", "ফুড ব্যবসা": "Food business", "কিচেন স্ক্রিন": "Kitchen screen", "ক্রাফট ও ফ্যাশন": "Craft & fashion", "ব্যবসার ধরন": "Business type", "যে অর্ডারগুলো এখনো শেষ হয়নি।": "Orders that are not finished yet.", "আজকের সব চলমান গ্রাহকের মিল যোগ করুন": "Add today's meals for all running subscribers", "মেনু থেকে খাবার যোগ করুন…": "Add a dish from the menu…", "এখন কোনো অর্ডার বাকি নেই।": "No pending orders right now.", "রেস্টুরেন্ট": "Restaurant", "অবশিষ্ট": "Remaining"});
-{const r=render;render=function(){ensure();return r.apply(this,arguments)}}
+const EW={"সাদা": "White", "কালো": "Black", "লাল": "Red", "মেরুন": "Maroon", "নীল": "Blue", "নেভি ব্লু": "Navy blue", "সবুজ": "Green", "হলুদ": "Yellow", "কমলা": "Orange", "গোলাপি": "Pink", "বেগুনি": "Purple", "বাদামি": "Brown", "ধূসর": "Grey", "সোনালি": "Golden", "বহুরঙা": "Multicolour", "সালোয়ার কামিজ": "Salwar kameez", "থ্রি পিস": "Three piece", "কুর্তি": "Kurti", "ব্লাউজ": "Blouse", "শাড়ি": "Saree", "গাউন": "Gown", "লেহেঙ্গা": "Lehenga", "বোরখা / আবায়া": "Burqa / abaya", "পাঞ্জাবি": "Panjabi", "শার্ট": "Shirt", "প্যান্ট": "Trousers", "স্যুট / ব্লেজার": "Suit / blazer", "বাচ্চাদের পোশাক": "Children's wear", "সুতি": "Cotton", "সিল্ক": "Silk", "জামদানি": "Jamdani", "মসলিন": "Muslin", "খাদি": "Khadi", "লিনেন": "Linen", "জর্জেট": "Georgette", "শিফন": "Chiffon", "ডেনিম": "Denim", "ভেলভেট": "Velvet", "ক্রেপ": "Crepe", "অর্ডার নেওয়া": "Order taken", "কাটিং": "Cutting", "সেলাই": "Stitching", "হাতের কাজ": "Hand work", "ট্রায়াল": "Trial", "জমা নেওয়া": "Received for work", "কাজ চলছে": "In progress", "ফ্যাশন কালেকশন": "Fashion collections", "কালেকশনের নাম": "Collection name", "পহেলা বৈশাখ": "Pahela Baishakh", "শীত": "Winter", "গ্রীষ্ম": "Summer", "বিয়ের মৌসুম": "Wedding season", "প্রকাশের তারিখ": "Launch date", "পরিকল্পনা": "Planning", "ফ্যাশন ডিজাইন": "Fashion designs", "ডিজাইনের নাম / কোড": "Design name / code", "পোশাক": "Garment", "কাপড়": "Fabric", "কাপড় খরচ": "Fabric cost", "তৈরি খরচ": "Making cost", "আইডিয়া": "Idea", "নমুনা তৈরি": "Sample made", "বিক্রিতে আছে": "On sale", "ধোয়া ও যত্ন": "Washing & care", "সাইজ ও রঙের স্টক": "Size & colour stock", "মোট তৈরি": "Total made", "বিক্রি হয়েছে": "Sold", "গ্রাহকের মাপ": "Customer measurements", "ইঞ্চি": "Inch", "সেমি": "cm", "লম্বা": "Length", "বুক": "Chest", "কোমর": "Waist", "হিপ": "Hip", "কাঁধ": "Shoulder", "হাতা": "Sleeve", "গলা": "Neck", "মুহুরি / ঘের": "Hem / width", "বিশেষ নির্দেশনা": "Special instructions", "টেইলরিং অর্ডার": "Tailoring orders", "মাপ": "Measurement", "কাপড় (নিজের স্টক থেকে)": "Fabric (from own stock)", "কাপড় লাগবে": "Fabric needed", "ট্রায়ালের তারিখ": "Trial date", "ডেলিভারি হয়েছে": "Delivered on", "টেইলর / কারিগর": "Tailor / artisan", "ডিজাইনের বিবরণ": "Design details", "অল্টারেশন": "Alterations", "জমার তারিখ": "Date received", "কোন পোশাক": "Which garment", "কী ঠিক করতে হবে": "What to fix", "ফেরতের তারিখ": "Return date", "টেইলরের কাজ ও মজুরি": "Tailor work & wages", "কাজ / পোশাক": "Work / garment", "জমা পাওয়া পিস": "Pieces received", "পিস প্রতি মজুরি": "Wage per piece", "মজুরি দেওয়া": "Wage paid", "কাপড় ও উপকরণ": "Fabric & materials", "কাপড় / উপকরণ": "Fabric / material", "গজ": "Yard", "মিটার": "Metre", "রোল": "Roll", "কাপড় ক্রয়": "Fabric purchases", "মজুদ": "In stock", "বিলম্বিত": "Overdue", "হাতে বাকি পিস": "Pieces pending", "মজুরি বাকি": "Wage due", "ফ্যাশন অর্ডার অগ্রিম": "Fashion order advances", "ফ্যাশন অগ্রিম": "Fashion advance", "ফ্যাশন বিক্রি": "Fashion sale", "ফ্যাশন কাপড় খরচ": "Fashion fabric cost", "টেইলর মজুরি": "Tailor wages", "কাপড় ওপেনিং": "Opening fabric", "এই মাসের ডেলিভারি": "Delivered this month", "খোলা অল্টারেশন": "Open alterations", "গায়ে হলুদ": "Gaye holud", "আকিকা": "Aqiqah", "সেমিনার": "Seminar", "পিকনিক": "Picnic", "ইফতার পার্টি": "Iftar party", "দাগ": "Stain", "জোড়া খোলা": "Open joint", "বাঁকা হওয়া": "Warped", "সেলাই মেশিন": "Sewing machine", "রং ও ব্রাশ": "Paint & brushes", "ড্রিল": "Drill", "পাটের ব্যাগ": "Jute bag", "কাগজের বাক্স": "Paper box", "ফোম শিট": "Foam sheet", "গৃহপ্রবেশ": "Housewarming", "বিবাহবার্ষিকী": "Anniversary", "ভ্যালেন্টাইন": "Valentine", "রান্নাঘর": "Kitchen", "বারান্দা": "Balcony", "বাচ্চাদের ঘর": "Children's room", "প্রবেশপথ": "Entrance", "উপকরণের একক": "Ingredient unit", "হালি": "Hali (4)", "বোতল": "Bottle", "বস্তা": "Sack", "টিফিন বেলা": "Tiffin meal time", "৩ বেলা": "3 meals", "ইফতার": "Iftar", "সেহরি": "Sehri", "টেবিলের অবস্থা": "Table status", "স্টাফের বিভাগ": "Staff area", "কাউন্টার": "Counter", "স্টোর": "Store", "শো-রুম": "Showroom", "রাকু": "Raku", "লাস্টার": "Lustre", "ডেকাল": "Decal", "যন্ত্রপাতির অবস্থা": "Tool condition", "ফ্যাশন উপলক্ষ": "Fashion occasion", "স্বাধীনতা দিবস": "Independence Day", "বিজয় দিবস": "Victory Day", "বর্ষা": "Monsoon", "বসন্ত": "Spring", "ফ্যাশন পোশাক": "Fashion garment", "কাপড়ের ধরন": "Fabric type", "অর্গাঞ্জা": "Organza", "টিস্যু": "Tissue", "নেট": "Net", "ডিজাইনের রং": "Design colour", "পোশাকের সাইজ": "Garment size", "২-৩ বছর": "2-3 years", "৪-৫ বছর": "4-5 years", "৬-৭ বছর": "6-7 years", "৮-৯ বছর": "8-9 years", "স্টকের রং": "Stock colour", "মাপের পোশাক": "Measured garment", "অর্ডারের পোশাক": "Ordered garment", "কাপড়ের একক": "Fabric unit", "ফ্যাশন বিজনেস": "Fashion business", "ফ্যাশন ড্যাশবোর্ড": "Fashion dashboard", "কাপড় কেনার তালিকা": "Fabric shopping list", "৭ দিনের ট্রায়াল ও ডেলিভারি": "Trials and deliveries in 7 days", "কম স্টক (সাইজ ও রং)": "Low stock (size & colour)", "মেসেজ": "Message", "তথ্য নেই": "No data", "খোলা অর্ডার": "Open orders", "অর্ডারের বকেয়া": "Order dues"};for(const k in EW)EN[k]??=EW[k];
+/* data loaded after start (restored backup, online business) may lack the newer lists or carry other settings */
+{const r=render;let seen;render=function(){KEYS.forEach(k=>D.items[k]??={});const sig=[D.items.fcfg.main?.u,D.items.ccfg.main?.u,JSON.stringify(D.opts)].join('|');
+ if(!seen||seen[0]!==D||seen[1]!==sig){seen=[D,sig];(window.__reapply||[]).forEach(f=>f());applyCfg()}return r.apply(this,arguments)}}
 render();
 })();
 /* ===== Business OS cloud: sign-in, many businesses, offline-first sync ===== */
