@@ -1,0 +1,59 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://vzxmipfczwnkaynhoavm.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>মেনু</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#f4f6f6;color:#10282c;padding-bottom:96px}
+header{background:#051d21;color:#fff;padding:18px 16px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.8;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:12px}h2{font-size:17px;margin:18px 4px 8px}
+.it{display:flex;gap:12px;background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.it img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}.in{flex:1;min-width:0}.in b{display:block;overflow-wrap:anywhere}.in small{color:#5b6f72;display:block;margin:2px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:99px;background:#0b6e4f;color:#fff;padding:9px 18px;cursor:pointer;min-height:40px}button.q{background:#e6eeee;color:#10282c;padding:6px 14px;min-width:40px}
+label.o{display:inline-block;font-size:13px;margin:4px 10px 0 0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -3px 16px rgba(0,0,0,.15);padding:12px 16px}#bar button{width:100%;max-width:688px;display:block;margin:0 auto}
+#cart{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:5}#cart>div{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid #cdd9da;border-radius:10px;margin-bottom:8px;font-size:16px}
+.l{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #eef2f2;padding:8px 0}.l span{flex:1;min-width:0;overflow-wrap:anywhere}
+#err{color:#b3261e}[hidden]{display:none!important}
+</style></head><body>
+<header><h1 id="h">মেনু</h1><p id="sub"></p></header><main id="m">মেনু আসছে…</main>
+<div id="bar" hidden><button id="open"></button></div><div id="cart" hidden></div>
+<script>
+const API='https://vzxmipfczwnkaynhoavm.supabase.co/rest/v1/rpc/get_menu',KEY='sb_publishable_7BUQbXBomj6mVLUWSRb2pA_NiAqA_Hm';
+const P=new URLSearchParams(location.search),ID=(P.get('m')||'').replace(/[^a-z0-9]/gi,''),TABLE=Math.min(999,parseInt(P.get('t'),10)||0),OUT=P.get('o')||'';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let M=null,items=[],cart=new Map(),info={name:'',phone:'',addr:'',note:''};
+const money=v=>(M.cur||'৳')+(Math.round(v*100)/100).toLocaleString('en-IN');
+const lines=()=>[...cart.values()],total=()=>lines().reduce((s,l)=>s+l.q*l.p,0),count=()=>lines().reduce((s,l)=>s+l.q,0);
+function draw(){
+ document.title=M.name+' — মেনু';$('#h').textContent=M.name;$('#sub').textContent=[TABLE?'টেবিল '+TABLE:'',M.addr].filter(Boolean).join(' · ');
+ const cats=[...new Set(items.map(i=>i.cat))];
+ $('#m').innerHTML=cats.map(c=>`<h2>${esc(c)}</h2>`+items.map((i,n)=>i.cat!==c?'':`<div class="it">${/^data:image\//.test(i.img||'')?`<img src="${esc(i.img)}" alt="">`:''}<div class="in"><b>${esc(i.name)}</b>${i.desc?`<small>${esc(i.desc)}</small>`:''}
+ ${(i.opts||[]).map((o,k)=>`<label class="o"><input type="checkbox" data-o="${n}-${k}" style="width:auto"> ${esc(o[0])}${o[1]?' +'+money(o[1]):''}</label>`).join('')}
+ <div class="row"><strong>${money(i.price)}</strong><button data-add="${n}" aria-label="${esc(i.name)} যোগ করুন">+ যোগ</button></div></div></div>`).join('')).join('')||'এই মুহূর্তে কোনো আইটেম নেই।';
+ bar()}
+function bar(){$('#bar').hidden=!count();$('#open').textContent=`অর্ডার দেখুন · ${count()}টি · ${money(total())}`}
+function showCart(){
+ if(!count()){$('#cart').hidden=true;return}
+ $('#cart').hidden=false;$('#cart').innerHTML=`<div><div class="l"><b>আপনার অর্ডার${TABLE?' · টেবিল '+TABLE:''}</b><button class="q" data-x="close">বন্ধ</button></div>
+ ${[...cart].map(([k,l])=>`<div class="l"><span>${esc(l.name)}<br><small>${money(l.q*l.p)}</small></span><button class="q" data-d="${esc(k)}">−</button><b>${l.q}</b><button class="q" data-i="${esc(k)}">+</button></div>`).join('')}
+ <p><b>মোট: ${money(total())}</b></p><input id="name" placeholder="আপনার নাম" value="${esc(info.name)}" autocomplete="name">
+ ${TABLE?'':`<input id="phone" type="tel" placeholder="ফোন নম্বর" value="${esc(info.phone)}" autocomplete="tel"><textarea id="addr" placeholder="ঠিকানা (ডেলিভারি হলে)">${esc(info.addr)}</textarea>`}
+ <textarea id="note" placeholder="বিশেষ নোট (ঝাল কম ইত্যাদি)">${esc(info.note)}</textarea><button id="send" style="width:100%">WhatsApp-এ অর্ডার পাঠান</button><p id="err" role="alert"></p></div>`}
+function message(){return[(TABLE?'নতুন অর্ডার — টেবিল '+TABLE:'নতুন অর্ডার'),...lines().map((l,n)=>`${n+1}. ${l.name} × ${l.q} = ${money(l.q*l.p)}`),'মোট: '+money(total()),
+ info.name&&'নাম: '+info.name,info.phone&&'ফোন: '+info.phone,info.addr&&'ঠিকানা: '+info.addr,info.note&&'নোট: '+info.note].filter(Boolean).join('\n')}
+document.addEventListener('input',e=>{if(e.target.id in info)info[e.target.id]=e.target.value});
+document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
+ if(d.add!==undefined){const i=items[d.add],on=(i.opts||[]).filter((o,k)=>$(`[data-o="${d.add}-${k}"]`).checked),key=d.add+':'+on.map(o=>o[0]).join();
+  const l=cart.get(key)||{name:i.name+(on.length?' ('+on.map(o=>o[0]).join(', ')+')':''),p:i.price+on.reduce((s,o)=>s+o[1],0),q:0};l.q++;cart.set(key,l);bar();
+  t.textContent='✓ যোগ হয়েছে';setTimeout(()=>t.textContent='+ যোগ',900)}
+ else if(t.id==='open')showCart();
+ else if(d.x==='close'||t.id==='cart')$('#cart').hidden=true;
+ else if(d.i!==undefined){cart.get(d.i).q++;showCart();bar()}
+ else if(d.d!==undefined){if(!--cart.get(d.d).q)cart.delete(d.d);showCart();bar()}
+ else if(t.id==='send'){if(!TABLE&&(!info.name.trim()||!info.phone.trim()))return $('#err').textContent='নাম ও ফোন নম্বর দিন।';
+  location.href='https://wa.me/'+String(M.phone).replace(/\D/g,'')+'?text='+encodeURIComponent(message())}});
+(async()=>{try{const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:ID})});
+ if(!r.ok)throw 0;M=await r.json();if(!M)return $('#m').textContent='এই মেনুটি এখন চালু নেই।';
+ items=(M.items||[]).filter(i=>!OUT||i.outlet==='সব'||i.outlet===OUT).map(i=>({...i,price:+i.price||0,opts:(i.opts||[]).map(o=>[String(o[0]),+o[1]||0])}));draw()
+}catch{$('#m').innerHTML='মেনু আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><button onclick="location.reload()">আবার</button>'}})();
+</script></body></html>
