@@ -19,9 +19,9 @@ select,input,textarea{font:inherit;width:100%;padding:10px;border:1px solid #cdd
 <div id="bar" hidden><button id="open"></button></div><div id="cart" hidden></div>
 <script>
 const API='https://vzxmipfczwnkaynhoavm.supabase.co/rest/v1/rpc/',KEY='sb_publishable_7BUQbXBomj6mVLUWSRb2pA_NiAqA_Hm';
-const P=new URLSearchParams(location.search),ID=(P.get('m')||'').replace(/[^a-z0-9]/gi,''),TABLE=Math.min(999,parseInt(P.get('t'),10)||0),OUT=P.get('o')||'',GIFT=P.get('c')==='gift',SHOP=P.get('c')==='shop'||GIFT;
+const P=new URLSearchParams(location.search),ID=(P.get('m')||'').replace(/[^a-z0-9]/gi,''),TABLE=Math.min(999,parseInt(P.get('t'),10)||0),OUT=P.get('o')||'',GIFT=P.get('c')==='gift',EV=P.get('c')==='event',SHOP=P.get('c')==='shop'||GIFT||EV,ONE=(P.get('i')||'').slice(0,80);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let M=null,S={},items=[],cart=new Map(),info={name:'',phone:'',addr:'',note:'',trx:'',coupon:'',rname:'',rphone:'',due:'',msg:''},find='',cat='',sent=false,who='',occ='',wrap=false;
+let M=null,S={},items=[],cart=new Map(),info={name:'',phone:'',addr:'',note:'',trx:'',coupon:'',rname:'',rphone:'',due:'',msg:'',guests:''},area='',range='',one=ONE,find='',cat='',sent=false,who='',occ='',wrap=false;
 const WHO=['বাবা','মা','ভাই','বোন','স্ত্রী','স্বামী','গার্লফ্রেন্ড','বয়ফ্রেন্ড','ফিয়ান্সে','বন্ধু','ছেলে-মেয়ে','দাদা-দাদি / নানা-নানি','শিক্ষক','সহকর্মী','অন্যান্য'];
 const OCC=['জন্মদিন','বিবাহবার্ষিকী','বিয়ে','গায়ে হলুদ','এনগেজমেন্ট','ঈদ','পূজা','বড়দিন','পহেলা বৈশাখ','পহেলা ফাল্গুন','ভালোবাসা দিবস','মা দিবস','বাবা দিবস','বন্ধু দিবস','নতুন বছর','গ্র্যাজুয়েশন','নতুন অতিথি','শুভেচ্ছা / ধন্যবাদ','অন্যান্য'];
 const code=s=>{let h=2166136261;for(const c of String(s).trim().toUpperCase())h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(36)};
@@ -29,19 +29,23 @@ const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka'}).format(ne
 const rpc=(fn,body,ms=8000)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(API+fn,{method:'POST',signal:a.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw Error(j?.message||'HTTP '+r.status);return j}).finally(()=>clearTimeout(t))};
 const money=v=>(M.cur||'৳')+(Math.round(v*100)/100).toLocaleString('en-IN');
 const lines=()=>[...cart.values()],total=()=>lines().reduce((s,l)=>s+l.q*l.p,0),count=()=>lines().reduce((s,l)=>s+l.q,0);
-const closed=()=>S.open===false;
+const closed=()=>!EV&&S.open===false;
+const RANGES=[['','যেকোনো বাজেট'],['0-500','৫০০ টাকার মধ্যে'],['500-1000','৫০০ – ১,০০০'],['1000-3000','১,০০০ – ৩,০০০'],['3000-','৩,০০০ টাকার বেশি']];
+const areas=()=>TABLE||EV?[]:S.areas||[];
+const inRange=p=>{if(!range)return true;const[a,b]=range.split('-');return p>=+a&&(!b||p<=+b)};
 const coupon=()=>info.coupon.trim()?(M.coupons||[]).find(c=>c.h===code(info.coupon)&&(!c.start||c.start<=day())&&(!c.end||c.end>=day())):null;
-function bill(){const sub=total(),c=coupon(),disc=c?Math.min(sub,Math.round(c.pct?sub*c.pct/100:c.amt)):0,net=sub-disc,svc=!SHOP&&TABLE?Math.round(net*(+S.svc||0))/100:0,vat=SHOP?0:Math.round((net+svc)*(+S.vat||0))/100,dc=TABLE?0:+S.dc||0,wr=GIFT&&wrap?+S.wrap||0:0;
+function bill(){const sub=total(),c=coupon(),disc=c?Math.min(sub,Math.round(c.pct?sub*c.pct/100:c.amt)):0,net=sub-disc,svc=!SHOP&&TABLE?Math.round(net*(+S.svc||0))/100:0,vat=SHOP?0:Math.round((net+svc)*(+S.vat||0))/100,dc=TABLE||EV?0:areas().length?+(areas().find(x=>x[0]===area)?.[1]||0):+S.dc||0,wr=GIFT&&wrap?+S.wrap||0:0;
  return{sub,c,disc,svc,vat,dc,wr,total:Math.round((net+svc+vat+dc+wr)*100)/100}}
-function list(){const q=find.trim().toLowerCase(),show=items.map((i,n)=>[i,n]).filter(([i])=>(!cat||i.cat===cat)&&(!who||!i.who?.length||i.who.includes(who))&&(!occ||!i.occ?.length||i.occ.includes(occ))&&(!q||(i.name+' '+(i.desc||'')).toLowerCase().includes(q))),cats=[...new Set(show.map(([i])=>i.cat))];
- $('#list').innerHTML=cats.map(c=>(c?`<h2>${esc(c)}</h2>`:'')+show.filter(([i])=>i.cat===c).map(([i,n])=>`<div class="it">${/^data:image\//.test(i.img||'')?`<img src="${esc(i.img)}" alt="">`:''}<div class="in"><b>${esc(i.name)}</b>${i.desc?`<small>${esc(i.desc)}</small>`:''}
+function list(){const q=find.trim().toLowerCase(),show=items.map((i,n)=>[i,n]).filter(([i])=>(!one||i.id===one)&&inRange(i.price)&&(!cat||i.cat===cat)&&(!who||!i.who?.length||i.who.includes(who))&&(!occ||!i.occ?.length||i.occ.includes(occ))&&(!q||(i.name+' '+(i.desc||'')).toLowerCase().includes(q))),cats=[...new Set(show.map(([i])=>i.cat))];
+ $('#list').innerHTML=(one?'<button class="q" data-x="all">← সব দেখুন</button>':'')+cats.map(c=>(c?`<h2>${esc(c)}</h2>`:'')+show.filter(([i])=>i.cat===c).map(([i,n])=>`<div class="it">${/^data:image\//.test(i.img||'')?`<img src="${esc(i.img)}" alt="">`:''}<div class="in"><b>${esc(i.name)}</b>${i.desc?`<small>${esc(i.desc)}</small>`:''}
  ${(i.opts||[]).map((o,k)=>`<label class="o"><input type="checkbox" data-o="${n}-${k}" style="width:auto"> ${esc(o[0])}${o[1]?' +'+money(o[1]):''}</label>`).join('')}
- <div class="row"><strong>${money(i.price)}</strong>${closed()?'':`<button data-add="${n}" aria-label="${esc(i.name)} যোগ করুন">+ যোগ</button>`}</div></div></div>`).join('')).join('')||'কিছু পাওয়া যায়নি।'}
+ <div class="row"><strong>${money(i.price)}</strong>${SHOP&&i.id?`<button class="q" data-share="${n}">↗ শেয়ার</button>`:''}${closed()?'':`<button data-add="${n}" aria-label="${esc(i.name)} যোগ করুন">+ যোগ</button>`}</div></div></div>`).join('')).join('')||'কিছু পাওয়া যায়নি।'}
 function draw(){
- const title=GIFT?'গিফট শপ':SHOP?'ক্যাটালগ':'মেনু';document.title=M.name+' — '+title;$('#h').textContent=M.name;$('#sub').textContent=[TABLE?'টেবিল '+TABLE:'',M.addr].filter(Boolean).join(' · ');
+ const title=EV?'ইভেন্ট বুকিং':GIFT?'গিফট শপ':SHOP?'ক্যাটালগ':'মেনু';document.title=M.name+' — '+title;$('#h').textContent=M.name;$('#sub').textContent=[TABLE?'টেবিল '+TABLE:'',M.addr].filter(Boolean).join(' · ');
  const cats=[...new Set(items.map(i=>i.cat).filter(Boolean))];
  $('#m').innerHTML=(closed()?'<div class="note">এখন অর্ডার নেওয়া বন্ধ আছে। '+title+' দেখতে পারবেন।</div>':'')+(S.notice?`<div class="note">${esc(S.notice)}</div>`:'')+
  (GIFT?`<select id="who" aria-label="কার জন্য"><option value="">কার জন্য? (সবার)</option>${WHO.map(v=>`<option>${v}</option>`).join('')}</select><select id="occ" aria-label="উপলক্ষ"><option value="">উপলক্ষ? (সব)</option>${OCC.map(v=>`<option>${v}</option>`).join('')}</select>`:'')+
+ (SHOP&&!EV&&items.length>1?`<select id="range" aria-label="বাজেট">${RANGES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select>`:'')+
  (items.length>5?`<input id="find" type="search" placeholder="খুঁজুন…" aria-label="খুঁজুন">`:'')+(cats.length>1?`<div class="chips">${['',...cats].map(c=>`<button class="q" data-cat="${esc(c)}">${esc(c||'সব')}</button>`).join('')}</div>`:'')+'<div id="list"></div>';
  if(items.length)list();else $('#list').textContent='এই মুহূর্তে কোনো আইটেম নেই।';bar()}
 function bar(){$('#bar').hidden=!count();$('#open').textContent=`অর্ডার দেখুন · ${count()}টি · ${money(total())}`}
@@ -58,28 +62,35 @@ function showCart(){
  <label for="due">ডেলিভারির তারিখ</label><input id="due" type="date" min="${day()}" value="${esc(info.due)}"><textarea id="msg" maxlength="300" placeholder="কার্ডে যা লেখা হবে">${esc(info.msg)}</textarea>
  <label class="o"><input id="wrap" type="checkbox" ${wrap?'checked':''} style="width:auto"> গিফট র‍্যাপিং${+S.wrap?' +'+money(+S.wrap):''}</label>`:''}
  <input id="name" placeholder="আপনার নাম" value="${esc(info.name)}" autocomplete="name">
- ${TABLE?'':`<input id="phone" type="tel" placeholder="ফোন নম্বর" value="${esc(info.phone)}" autocomplete="tel"><textarea id="addr" placeholder="${GIFT?'প্রাপকের ঠিকানা':'ঠিকানা (ডেলিভারি হলে)'}">${esc(info.addr)}</textarea>`}
+ ${EV?`<label for="due">ইভেন্টের তারিখ</label><input id="due" type="date" min="${day()}" value="${esc(info.due)}"><input id="guests" type="number" min="0" placeholder="অতিথি সংখ্যা" value="${esc(info.guests)}">`:''}
+ ${areas().length?`<select id="area" aria-label="ডেলিভারি এলাকা"><option value="">ডেলিভারি এলাকা বেছে নিন</option>${areas().map(a=>`<option value="${esc(a[0])}" ${a[0]===area?'selected':''}>${esc(a[0])} — ${money(+a[1])}</option>`).join('')}</select>`:''}
+ ${TABLE?'':`<input id="phone" type="tel" placeholder="ফোন নম্বর" value="${esc(info.phone)}" autocomplete="tel"><textarea id="addr" placeholder="${GIFT?'প্রাপকের ঠিকানা':EV?'ভেন্যু / ঠিকানা':'ঠিকানা (ডেলিভারি হলে)'}">${esc(info.addr)}</textarea>`}
  <textarea id="note" placeholder="বিশেষ নোট">${esc(info.note)}</textarea>
  ${pay.length?`<div class="note">টাকা পাঠাতে — ${esc(pay.join(' · '))}</div><input id="trx" placeholder="TrxID (টাকা পাঠালে লিখুন)" value="${esc(info.trx)}">`:''}
  <button id="send" style="width:100%">WhatsApp-এ অর্ডার পাঠান</button><p id="err" role="alert"></p></div>`;sums()}
-function message(no){const B=bill();return[(GIFT?'গিফট অর্ডার':TABLE?'নতুন অর্ডার — টেবিল '+TABLE:'নতুন অর্ডার')+(no?' (#'+no+')':''),...lines().map((l,n)=>`${n+1}. ${l.name} × ${l.q} = ${money(l.q*l.p)}`),
+function message(no){const B=bill();return[(EV?'ইভেন্ট বুকিং অনুরোধ':GIFT?'গিফট অর্ডার':TABLE?'নতুন অর্ডার — টেবিল '+TABLE:'নতুন অর্ডার')+(no?' (#'+no+')':''),...lines().map((l,n)=>`${n+1}. ${l.name} × ${l.q} = ${money(l.q*l.p)}`),
  B.disc&&'কুপন '+info.coupon.trim().toUpperCase()+': −'+money(B.disc),B.svc&&'সার্ভিস চার্জ: '+money(B.svc),B.vat&&'VAT: '+money(B.vat),B.dc&&'ডেলিভারি চার্জ: '+money(B.dc),B.wr&&'গিফট র‍্যাপিং: '+money(B.wr),
  GIFT&&'প্রাপক: '+info.rname+(who?' ('+who+')':'')+(info.rphone?' — '+info.rphone:''),GIFT&&occ&&'উপলক্ষ: '+occ,GIFT&&info.due&&'ডেলিভারির তারিখ: '+info.due,GIFT&&info.msg&&'কার্ডে লেখা: '+info.msg,GIFT&&wrap&&!B.wr&&'গিফট র‍্যাপিং চাই','মোট: '+money(B.total),
- info.name&&'নাম: '+info.name,info.phone&&'ফোন: '+info.phone,info.addr&&'ঠিকানা: '+info.addr,info.note&&'নোট: '+info.note,info.trx&&'TrxID: '+info.trx].filter(Boolean).join('\n')}
+ info.name&&'নাম: '+info.name,info.phone&&'ফোন: '+info.phone,EV&&'ইভেন্টের তারিখ: '+info.due,EV&&info.guests&&'অতিথি: '+info.guests,areas().length&&'এলাকা: '+area,info.addr&&'ঠিকানা: '+info.addr,info.note&&'নোট: '+info.note,info.trx&&'TrxID: '+info.trx].filter(Boolean).join('\n')}
 async function send(btn){const err=t=>$('#err').textContent=t;
  if(!TABLE&&(!info.name.trim()||!info.phone.trim()))return err('নাম ও ফোন নম্বর দিন।');
  if(GIFT&&(!info.rname.trim()||!info.addr.trim()))return err('প্রাপকের নাম ও ঠিকানা দিন।');
- if(+S.min&&total()<+S.min)return err('সর্বনিম্ন অর্ডার '+money(+S.min)+'।');
+ if(EV&&!info.due)return err('ইভেন্টের তারিখ দিন।');
+ if(areas().length&&!area)return err('ডেলিভারি এলাকা বেছে নিন।');
+ if(!EV&&+S.min&&total()<+S.min)return err('সর্বনিম্ন অর্ডার '+money(+S.min)+'।');
  btn.disabled=true;let no=0;
- if(S.orders&&!sent)try{no=await rpc('place_order',{p_menu:ID,p_order:{...(GIFT?{rname:info.rname.slice(0,60),rphone:info.rphone.slice(0,20),who,occ,due:info.due,msg:info.msg.slice(0,300),wrap}:{}),kind:GIFT?'gift':SHOP?'shop':'food',t:TABLE,name:info.name.slice(0,60),phone:info.phone.slice(0,20),addr:info.addr.slice(0,200),note:info.note.slice(0,200),trx:info.trx.slice(0,30),coupon:coupon()?info.coupon.trim().slice(0,30):'',total:bill().total,
+ if(S.orders&&!sent)try{no=await rpc('place_order',{p_menu:ID,p_order:{...(GIFT?{rname:info.rname.slice(0,60),rphone:info.rphone.slice(0,20),who,occ,due:info.due,msg:info.msg.slice(0,300),wrap}:{}),area:areas().length?area:'',...(EV?{due:info.due,guests:+info.guests||0}:{}),kind:EV?'event':GIFT?'gift':SHOP?'shop':'food',t:TABLE,name:info.name.slice(0,60),phone:info.phone.slice(0,20),addr:info.addr.slice(0,200),note:info.note.slice(0,200),trx:info.trx.slice(0,30),coupon:coupon()?info.coupon.trim().slice(0,30):'',total:bill().total,
    items:lines().slice(0,50).map(l=>({id:l.id,n:l.name,q:l.q,o:l.o}))}},6000);sent=no||true}catch{}
  else if(typeof sent==='number')no=sent;
  btn.disabled=false;
  location.href='https://wa.me/'+String(M.phone).replace(/\D/g,'')+'?text='+encodeURIComponent(message(no))}
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='who'||t.id==='occ'){if(t.id==='who')who=t.value;else occ=t.value;sent=false;list()}else if(t.id==='wrap'){wrap=t.checked;sent=false;sums()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='who'||t.id==='occ'){if(t.id==='who')who=t.value;else occ=t.value;sent=false;list()}else if(t.id==='range'){range=t.value;list()}else if(t.id==='area'){area=t.value;sent=false;sums()}else if(t.id==='wrap'){wrap=t.checked;sent=false;sums()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='find'){find=t.value;list()}else if(t.id in info){info[t.id]=t.value;sent=false;if(t.id==='coupon')sums()}});
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
- if(d.cat!==undefined){cat=d.cat;list()}
+ if(d.share!==undefined){const i=items[d.share],u=new URL(location.href);u.searchParams.set('i',i.id);
+  if(navigator.share)navigator.share({title:i.name,text:i.name+' — '+money(i.price),url:u.href}).catch(()=>{});else navigator.clipboard.writeText(u.href).then(()=>{t.textContent='লিংক কপি হয়েছে'},()=>prompt('লিংক কপি করুন',u.href))}
+ else if(d.x==='all'){one='';list()}
+ else if(d.cat!==undefined){cat=d.cat;list()}
  else if(d.add!==undefined){const i=items[d.add],on=(i.opts||[]).filter((o,k)=>$(`[data-o="${d.add}-${k}"]`).checked),key=d.add+':'+on.map(o=>o[0]).join();
   const l=cart.get(key)||{name:i.name+(on.length?' ('+on.map(o=>o[0]).join(', ')+')':''),p:i.price+on.reduce((s,o)=>s+o[1],0),q:0,id:i.id,o:on.map(o=>o[0])};l.q++;cart.set(key,l);sent=false;bar();
   t.textContent='✓ যোগ হয়েছে';setTimeout(()=>t.textContent='+ যোগ',900)}
@@ -89,7 +100,7 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
  else if(d.d!==undefined){if(!--cart.get(d.d).q)cart.delete(d.d);sent=false;showCart();bar()}
  else if(t.id==='send')send(t)});
 (async()=>{try{M=await rpc('get_menu',{p_id:ID},15000);if(!M)return $('#m').textContent='এই মেনুটি এখন চালু নেই।';S=M.set||{};
- items=(GIFT?M.gift||[]:SHOP?M.shop||[]:(M.items||[]).filter(i=>!OUT||i.outlet==='সব'||i.outlet===OUT)).map(i=>({...i,price:+i.price||0,opts:(i.opts||[]).map(o=>[String(o[0]),+o[1]||0])}));
+ items=(EV?M.events||[]:GIFT?M.gift||[]:SHOP?M.shop||[]:(M.items||[]).filter(i=>!OUT||i.outlet==='সব'||i.outlet===OUT)).map(i=>({...i,price:+i.price||0,opts:(i.opts||[]).map(o=>[String(o[0]),+o[1]||0])}));
  if(SHOP)items.sort((a,b)=>String(a.cat).localeCompare(String(b.cat),'bn'));draw()
 }catch{$('#m').innerHTML='মেনু আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><button onclick="location.reload()">আবার</button>'}})();
 </script></body></html>
