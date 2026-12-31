@@ -5578,28 +5578,9 @@ V.ostat=()=>{const L=orders();return`<h2>অর্ডারের অবস্�
 document.addEventListener('change',e=>{const v=e.target.dataset?.tell,k=e.target.value;if(!v||!MSG[k])return;const o=find(...v.split('|'));if(!o)return;e.target.value='';
  window.open(`https://wa.me/${window.__wanum(o.r.phone)}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${o.who||''}, ${MSG[k]}${o.due&&k!=='পৌঁছে গেছে'?' বাকি: '+fmt(o.due)+'।':''} — ${D.biz.name}`)}`,'_blank')});
 
-/* ---- offer poster for Facebook / WhatsApp status ---- */
-let ps={id:'',line:'বিশেষ অফার!',price:'',theme:'#051d21'};
-const goods=()=>['gitem','fmenu','fcombo','hdes','cdes','epack'].flatMap(c=>R(c).filter(r=>r.name)).map(r=>({id:r.id,name:r.name,price:n(r.price),img:r.img||''}));
-const FEST=['বিশেষ অফার!','ঈদ মোবারক — উৎসব অফার','পহেলা বৈশাখ অফার','ভালোবাসা দিবসের উপহার','মা দিবসে মাকে দিন উপহার','বাবা দিবসে বাবাকে দিন উপহার','জন্মদিনের সারপ্রাইজ','নতুন বছরের অফার'];
-const caption=()=>{const g=goods().find(x=>x.id===ps.id),u=window.__menuLink(0,'gift')||window.__menuLink(0);return[ps.line,g&&g.name+(n(ps.price||g.price)?' — '+fmt(n(ps.price||g.price)):''),'অর্ডার করুন: '+(D.biz.phone||''),u,D.biz.name].filter(Boolean).join('\n')};
-const wrapText=(x,text,y,size,color,max=960)=>{x.font=`700 ${size}px sans-serif`;x.fillStyle=color;const words=String(text).split(/\s+/);let line='';for(const w of words){if(line&&x.measureText(line+' '+w).width>max){x.fillText(line,540,y,max);y+=size*1.35;line=w}else line=line?line+' '+w:w}x.fillText(line,540,y,max);return y+size*1.35};
-const draw=async()=>{const c=document.getElementById('poster');if(!c)return;const g=goods().find(x=>x.id===ps.id),img=g?.img&&await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=g.img});if(!c.isConnected)return;
- const x=c.getContext('2d');x.fillStyle=ps.theme;x.fillRect(0,0,1080,1350);x.textAlign='center';let y=wrapText(x,D.biz.name||'',110,54,'#fff');y=wrapText(x,ps.line,y+20,68,'#ffd166');
- if(img){const bw=760,bh=Math.max(200,1000-y),k=Math.min(bw/img.width,bh/img.height);x.drawImage(img,540-img.width*k/2,y+(bh-img.height*k)/2,img.width*k,img.height*k)}
- y=wrapText(x,g?.name||'',1090,58,'#fff');const pr=n(ps.price||g?.price);if(pr)y=wrapText(x,fmt(pr),y+6,80,'#ffd166');wrapText(x,'অর্ডার করুন: '+(D.biz.phone||''),1310,38,'#fff')};
-V.poster=()=>{const G=goods();if(!G.some(g=>g.id===ps.id))ps.id=G[0]?.id||'';setTimeout(draw);
- return`<h2>অফার পোস্টার</h2><p class=sub>পণ্য বেছে নিন, পোস্টার ছবি নামিয়ে Facebook বা WhatsApp স্ট্যাটাসে দিন।</p><div class=card><div class=row2><div><label>পণ্য</label><select data-ps=id>${G.map(g=>`<option value="${esc(g.id)}" ${g.id===ps.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></div><div><label>উপরের লেখা</label><select data-ps=line>${FEST.map(f=>`<option ${f===ps.line?'selected':''}>${f}</option>`).join('')}</select></div><div><label>অফার মূল্য</label><input data-ps=price type=number value="${esc(ps.price)}"></div><div><label>রং</label><input data-ps=theme type=color value="${ps.theme}"></div></div></div>
-<div class=bar><button class=btn data-pl=save>ছবি নামান</button><button class="btn alt" data-pl=share>শেয়ার করুন</button><button class="btn alt" data-pl=copy>ক্যাপশন কপি</button></div><div class=card style="max-width:420px"><canvas id=poster width=1080 height=1350 style="width:100%;height:auto;display:block;border-radius:10px"></canvas></div>`};
-document.addEventListener('change',e=>{const k=e.target.dataset?.ps;if(!k)return;ps[k]=e.target.value;if(k==='id')ps.price='';render()});
-
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-pl]');if(!b)return;const a=b.dataset.pl;
  if(a==='list'){const bk=D.items.gbook[b.dataset.id];if(bk){LIST.forEach(name=>put('etask',{booking:bkey(bk),name,vendor:'',phone:'',due:bk.date||'',cost:0,paid:0,pm:'Cash',st:'বাকি'}));render()}return}
- if(a==='receipt'||a==='slip'){const o=find(...b.dataset.id.split('|'));if(o)(a==='slip'?slip:receipt)(o);return}
- if(a==='copy'){const t=caption();navigator.clipboard.writeText(t).then(()=>alert('ক্যাপশন কপি হয়েছে।'),()=>prompt('ক্যাপশন কপি করুন',t));return}
- const c=document.getElementById('poster');const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
- if(a==='share'){const f=new File([blob],'offer.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f],text:caption()}).catch(()=>{});alert('এই ডিভাইসে সরাসরি শেয়ার হয় না। ছবি নামানো হচ্ছে।')}
- const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='offer.png';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000)});
+ if(a==='receipt'||a==='slip'){const o=find(...b.dataset.id.split('|'));if(o)(a==='slip'?slip:receipt)(o);return}});
 
 const nav=window.NAVALL||NAVG,g=nav.find(x=>x[0]==='গিফট ও ইভেন্ট');
 if(g&&!g[1].some(x=>x[0]==='eplan'))g[1].push(['epack','🎊','ইভেন্ট প্যাকেজ'],['eplan','🗂️','ইভেন্ট প্ল্যানিং ও লাভ'],['etask','📌','কাজ ও ভেন্ডর'],['ostat','🚚','অর্ডারের অবস্থা ও রসিদ'],['poster','🖼️','অফার পোস্টার']);
@@ -5772,6 +5753,215 @@ applyCfg();
 Object.assign(EN,{"পোস্ট": "Post", "ক্যারোসেল": "Carousel", "রিল / শর্টস": "Reel / Shorts", "স্টোরি": "Story", "ভিডিও": "Video", "ব্যানার / কভার": "Banner / cover", "থাম্বনেইল": "Thumbnail", "ব্লগ": "Blog", "কনটেন্ট লেখা": "Writing content", "ডিজাইন হচ্ছে": "In design", "সংশোধন": "Revision", "শিডিউলড": "Scheduled", "ড্রাফট": "Draft", "অনুমোদনের অপেক্ষা": "Awaiting approval", "পাঠানো হয়েছে": "Sent", "ব্র্যান্ড / ক্লায়েন্ট": "Brands / clients", "ব্র্যান্ড / ক্লায়েন্টের নাম": "Brand / client name", "প্ল্যাটফর্ম ও পেজের নাম": "Platforms and page names", "মাসে কয়টি ডিজাইন": "Designs per month", "মাসে কয়টি ইমেইল": "Emails per month", "মাসিক ফি": "Monthly fee", "ব্র্যান্ডের রং, ফন্ট, টোন, নোট": "Brand colours, fonts, tone, notes", "ইমেইল তালিকা": "Email list", "গ্রুপ": "Group", "সাবস্ক্রাইবড": "Subscribed", "বাদ দিয়েছে": "Unsubscribed", "ক্যাপশন ও হ্যাশট্যাগ ব্যাংক": "Caption & hashtag bank", "শিরোনাম": "Title", "ক্যাপশন": "Caption", "হ্যাশট্যাগ": "Hashtags", "ইমেইল সাবজেক্ট": "Email subject", "ইমেইল লেখা": "Email text", "পোস্ট হয়েছে": "Posted", "বাকি পড়ে গেছে": "Overdue", "আংশিক পোস্ট": "Partly posted", "পোস্ট বাকি": "Waiting to post", "ডিজাইন বাকি": "Design pending", "সব ব্র্যান্ড": "All brands", "সব প্ল্যাটফর্ম": "All platforms", "প্ল্যাটফর্ম দেওয়া হয়নি": "No platform set", "ডিজাইন নামান": "Download design", "অনুমোদনের জন্য পাঠান": "Send for approval", "মার্কেটিং ড্যাশবোর্ড": "Marketing dashboard", "আজ পোস্ট করতে হবে": "To post today", "সামনের ৭ দিনে": "In the next 7 days", "এই মাসে পোস্ট হয়েছে": "Posted this month", "এই মাসে পোস্ট বাকি": "Still to post this month", "ইমেইল বাকি": "Emails pending", "নতুন ডিজাইন": "New design", "মাসের প্ল্যান বানান": "Make a month plan", "ইমেইল ক্যাম্পেইন": "Email campaigns", "ব্র্যান্ড অনুযায়ী এই মাস": "This month by brand", "লক্ষ্য": "Target", "প্ল্যান হয়েছে": "Planned", "ইমেইল (পাঠানো / লক্ষ্য": "Email (sent / target)", "আগে ব্র্যান্ড / ক্লায়েন্ট যোগ করুন": "Add a brand / client first", "ভালোবাসা দিবস ও পহেলা ফাল্গুন": "Valentine's Day & Pohela Falgun", "আন্তর্জাতিক মাতৃভাষা দিবস": "International Mother Language Day", "আন্তর্জাতিক নারী দিবস": "International Women's Day", "মে দিবস": "May Day", "বছরের শেষ দিন": "Last day of the year", "রবি": "Sun", "সোম": "Mon", "মঙ্গল": "Tue", "বুধ": "Wed", "বৃহঃ": "Thu", "শুক্র": "Fri", "শনি": "Sat", "ডিজাইন ক্যালেন্ডার": "Design calendar", "আগের মাস": "Previous month", "পরের মাস": "Next month", "এই দিনে ডিজাইন": "Design on this day", "এই দিনে ইমেইল": "Email on this day", "এই দিনে কোনো ডিজাইন নেই": "No design on this day", "ডিজাইন ও পোস্ট শিডিউল": "Design & post schedule", "ডিজাইনের শিরোনাম": "Design title", "নিজের ব্র্যান্ড": "Own brand", "পোস্টের তারিখ": "Posting date", "ডিজাইনের অবস্থা": "Design status", "ডিজাইনার": "Designer", "বুস্ট বাজেট": "Boost budget", "ফাইলের লিংক": "File link", "কোন প্ল্যাটফর্মে যাবে": "Platforms to post on", "ডিজাইন ব্রিফ": "Design brief", "ব্যাংক থেকে যোগ করুন": "Add from the bank", "ডিজাইনের ছবি (প্রিভিউ": "Design image (preview)", "পোস্টের ফলাফল": "Post results", "পোস্টের লিংক": "Post link", "সেভ করুন": "Save", "খালি করুন": "Clear", "এক সপ্তাহ পরে কপি": "Copy to one week later", "ডিজাইন": "Design", "এই মাসে কোনো ডিজাইন নেই": "No design in this month", "পোস্টিং বোর্ড": "Posting board", "পোস্ট দেওয়ার পর প্ল্যাটফর্মের বোতাম চাপুন,": "After posting, press the platform button and", "হয়ে যাবে": "it is marked", "আজ": "Today", "আজ কোনো পোস্ট বাকি নেই": "Nothing left to post today", "কোনো পোস্ট পড়ে নেই": "No overdue posts", "সামনের ৭ দিন": "Next 7 days", "সামনের ৭ দিনে কিছু নেই": "Nothing in the next 7 days", "গত ৭ দিনে পোস্ট হয়েছে": "Posted in the last 7 days", "কোন ডিজাইন কোথায়": "Which design went where", "দেওয়া হবে না। ঘরে চাপ দিলে অবস্থা বদলায়": "not planned. Press a cell to change it", "মোট পোস্ট হয়েছে / প্ল্যান": "Total posted / planned", "বার আর প্ল্যাটফর্ম বেছে দিন, মাসের সব তারিখে খালি ডিজাইন স্লট তৈরি হবে। পরে শিরোনাম ও ডিজাইন বসাবেন": "Choose weekdays and platforms; empty design slots are created for the month. Add titles and designs later", "কোন কোন বার": "Weekdays", "স্লট তৈরি করুন": "Create slots", "প্ল্যাটফর্ম অনুযায়ী": "By platform", "প্ল্যান": "Plan", "এই মাসে কোনো ডেটা নেই": "No data for this month", "ডিজাইনার অনুযায়ী": "By designer", "মোট ডিজাইন": "Total designs", "অনুমোদিত / পোস্ট": "Approved / posted", "ডিজাইনারের নাম দেওয়া হয়নি": "No designer named", "সাবজেক্ট": "Subject", "ওপেন": "Opens", "রিপ্লাই": "Replies", "কোনো ইমেইল নেই": "No email", "মার্কেটিং রিপোর্ট": "Marketing report", "ক্লায়েন্ট রিপোর্ট প্রিন্ট": "Print client report", "এই ইমেইল আর না চাইলে উত্তরে": "To stop these emails, reply with", "লিখুন": ".", "নতুন ক্যাম্পেইন": "New campaign", "ক্যাম্পেইনের নাম": "Campaign name", "পাঠানোর তারিখ": "Send date", "কাদের কাছে": "Recipients", "লিংক (অফার / ওয়েবসাইট": "Link (offer / website)", "প্রিভিউ লেখা": "Preview text", "ইমেইলের লেখা": "Email body", "ইমেইল ডিজাইন (প্রিভিউ": "Email design (preview)", "কয়জনকে পাঠানো": "Number sent", "পাঠান": "Send", "অ্যাপ নিজে ইমেইল পাঠায় না। একেকবারে": "The app does not send email itself. It opens your email with", "জনকে": "recipients in BCC, a batch of", "তে বসিয়ে আপনার ইমেইল খুলবে। বড় তালিকার জন্য": "at a time. For large lists download the", "নামিয়ে": "and use", "ব্যবহার করুন": "it", "ব্যাচ": "Batch", "এ খুলুন": "open", "ইমেইল অ্যাপে খুলুন": "Open in email app", "ঠিকানা কপি": "Copy addresses", "নামান": "Download", "এখনো কোনো ক্যাম্পেইন নেই": "No campaign yet", "গ্রাহকদের ইমেইল আনুন": "Import customer emails", "এই ছবি পড়া যায়নি": "This image could not be read", "কপি করুন": "Copy", "শিরোনাম ও তারিখ দিন": "Enter a title and date", "কপি হয়েছে:": "Copied:", "এই ডিজাইন মুছবেন": "Delete this design", "পোস্ট হয়েছে চিহ্ন তুলে ফেলবেন": "Remove the posted mark", "ডিজাইন অনুমোদনের জন্য": "Design for approval", "মাস, বার ও প্ল্যাটফর্ম বেছে নিন": "Choose month, weekdays and platforms", "এই তারিখগুলোতে আগে থেকেই ডিজাইন আছে": "These dates already have designs", "টি স্লট তৈরি করব": "slots. Create them", "ক্যাম্পেইনের নাম দিন": "Enter a campaign name", "পাঠানো হয়েছে হিসেবে চিহ্ন দেব": "Mark as sent", "এই ক্যাম্পেইন মুছবেন": "Delete this campaign", "তালিকায় কোনো ইমেইল নেই": "No email on the list", "ঠিকানা কপি হয়েছে": "Addresses copied", "টি ইমেইল যোগ হয়েছে": "emails added", "পোস্ট:": "Post:", "ইমেইল:": "Email:", "ডিজাইন ও ইমেইল মার্কেটিং": "Design & email marketing", "ক্যাপশন ও হ্যাশট্যাগ": "Captions & hashtags", "গিফট বাছাই ট্যাগ": "Gift tags", "ডিজাইন শিডিউল": "Design schedule"});
 for(const[k,v]of Object.entries(EN))if(/[।]$/.test(k))EN[k.slice(0,-1)]??=String(v).replace(/\.$/,'');
 render();
+})();
+</script>
+<style>
+.pstu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:12px;align-items:start}
+.pstage{position:sticky;top:8px;text-align:center}
+#poster{max-width:100%;max-height:74vh;width:auto;height:auto;border-radius:8px;box-shadow:0 1px 8px rgba(0,0,0,.25);touch-action:none;cursor:move}
+#pside details{border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+#pside summary{cursor:pointer;font-weight:700;padding:4px 0}
+#pside label{display:block;margin-top:6px}
+#pside input[type=range]{width:100%}
+#pside input[type=color]{min-width:56px;height:36px;padding:2px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pchips .btn{padding:6px 10px;font-size:13px}
+.pchips .btn.on{outline:3px solid #ffd166}
+.psw{width:38px;height:30px;border-radius:6px;border:1px solid rgba(128,128,128,.5);cursor:pointer;padding:0}
+.psaved{display:flex;flex-wrap:wrap;gap:8px}
+.psaved div{width:104px;text-align:center;font-size:12px;overflow-wrap:anywhere}
+.psaved img{width:104px;height:104px;object-fit:contain;border-radius:6px;background:rgba(128,128,128,.15);cursor:pointer}
+@media(max-width:900px){.pstu{grid-template-columns:minmax(0,1fr)}.pstage{position:static}#poster{max-height:62vh}}
+</style>
+<script>
+/* ===== v3.7: poster studio — any size, own design upload, movable layers, saved designs ===== */
+(()=>{
+const R=c=>Object.values(D.items[c]||{}).filter(r=>!r.del),n=v=>+v||0,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rid=()=>Math.random().toString(36).slice(2,9);
+MODS.poster={l:'পোস্টার ডিজাইন',f:[['name','ডিজাইনের নাম','text',1]]};if(!KEYS.includes('poster'))KEYS.push('poster');D.items.poster??={};
+
+const SIZES=[['fb45','Facebook / Instagram পোস্ট (4:5)',1080,1350],['sq','স্কয়ার পোস্ট (1:1)',1080,1080],['story','স্টোরি / স্ট্যাটাস / রিল (9:16)',1080,1920],['link','Facebook লিংক / অ্যাড (1.91:1)',1200,628],['cover','Facebook কভার',1640,624],['yt','YouTube থাম্বনেইল',1280,720],['pin','Pinterest (2:3)',1000,1500],['a4','A4 প্রিন্ট',2480,3508],['a5','A5 লিফলেট',1748,2480],['banner','ব্যানার (3:1)',2400,800],['card','ভিজিটিং / অফার কার্ড',1050,600],['custom','নিজের মাপ (পিক্সেল)',1080,1080]];
+const FONTS=[['hind','হিন্দ শিলিগুড়ি','"Hind Siliguri",sans-serif'],['anek','আনেক বাংলা','"Anek Bangla","Hind Siliguri",sans-serif'],['sans','সাধারণ','sans-serif'],['serif','সেরিফ','Georgia,"Noto Serif Bengali",serif'],['impact','মোটা ইংরেজি','Impact,"Anek Bangla",sans-serif'],['script','হাতের লেখা','cursive'],['mono','মনো','monospace']];
+const FEST=['বিশেষ অফার!','ঈদ মোবারক — উৎসব অফার','পহেলা বৈশাখ অফার','ভালোবাসা দিবসের উপহার','মা দিবসে মাকে দিন উপহার','বাবা দিবসে বাবাকে দিন উপহার','জন্মদিনের সারপ্রাইজ','নতুন বছরের অফার','বিজয় দিবস অফার','স্বাধীনতা দিবস অফার','ধামাকা সেল','স্টক ক্লিয়ারেন্স','নতুন কালেকশন','সীমিত সময়ের অফার','ফ্রি ডেলিভারি','আজকের স্পেশাল মেনু'];
+const THEMES=[['#051d21','#0b4f45','#ffffff','#ffd166'],['#7a0c2e','#c2185b','#ffffff','#ffe3a3'],['#0d1b4c','#1d4ed8','#ffffff','#fde047'],['#1b1b1b','#3a3a3a','#ffffff','#f5b301'],['#e65100','#ff9800','#ffffff','#1b1b1b'],['#fff8ec','#ffe8c2','#3b2413','#c2410c'],['#ffffff','#f1f5f9','#111827','#dc2626'],['#14532d','#22c55e','#ffffff','#fef08a'],['#4c1d95','#a855f7','#ffffff','#fde68a'],['#006a4e','#006a4e','#ffffff','#f42a41']];
+const TPL=[['classic','ক্লাসিক'],['split','দুই ভাগ'],['photo','বড় ছবি'],['sale','সেল'],['minimal','সাদামাটা'],['own','নিজের ডিজাইন']];
+const goods=()=>['gitem','fmenu','fcombo','hdes','cdes','epack'].flatMap(c=>R(c).filter(r=>r.name)).map(r=>({id:r.id,name:r.name,price:n(r.price),img:r.img||''}));
+const prod=()=>goods().find(g=>g.id===S.pid);
+
+let S=null,sel='',undo=[],saveId='',guide={},drag=null;
+const openSet=new Set(['size','tpl','offer']);
+const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>25)undo.shift()};
+
+/* ---- layers ---- */
+const L=(t,o)=>({id:rid(),t,x:.5,y:.5,s:.05,bw:.9,bh:.1,color:'#ffffff',font:'hind',bold:1,align:'center',op:1,rot:0,shadow:0,line:0,fill:'',hide:0,...o});
+function layout(tpl){const wide=S.w/S.h>1.25,th=S.theme,fg=th[2],ac=th[3];
+ const T=(role,x,y,s,bw,o={})=>L('text',{role,x,y,s,bw,color:fg,...o}),P=(x,y,bw,bh,o={})=>L('img',{role:'prod',x,y,bw,bh,...o});
+ const brand=(x,y,s,bw,o)=>T('brand',x,y,s,bw,o),head=(x,y,s,bw,o)=>T('line',x,y,s,bw,{color:ac,...o}),name=(x,y,s,bw,o)=>T('name',x,y,s,bw,o),price=(x,y,s,bw,o)=>T('price',x,y,s,bw,{color:ac,...o}),old=(x,y,s,bw)=>T('old',x,y,s,bw,{op:.75}),phone=(x,y,s,bw,o)=>T('phone',x,y,s,bw,o),off=(x,y)=>L('badge',{role:'off',x,y,bw:.2,s:.05,fill:ac,color:th[0]});
+ if(tpl==='own')return[];
+ if(wide&&tpl!=='photo')return[brand(.27,.1,.07,.48),head(.27,.3,.12,.48),name(.27,.54,.085,.48),old(.27,.66,.06,.4),price(.27,.78,.13,.45),phone(.27,.92,.05,.48),P(.75,.5,.44,.86),off(.9,.17)];
+ if(tpl==='split')return[L('rect',{role:'deco',x:.5,y:.79,bw:1,bh:.42,fill:th[0],op:.92}),P(.5,.34,1,.5),brand(.5,.055,.055,.9),head(.5,.63,.065,.92),name(.5,.72,.052,.9),old(.5,.79,.038,.5),price(.5,.855,.08,.7),phone(.5,.95,.036,.9),off(.83,.16)];
+ if(tpl==='photo')return[P(.5,.5,1,1,{cover:1}),L('rect',{role:'deco',x:.5,y:.86,bw:1,bh:.28,fill:'#000000',op:.55}),brand(.5,.07,.055,.9,{shadow:1,color:'#ffffff'}),head(.5,.78,.065,.92,{shadow:1}),name(.5,.855,.05,.9,{color:'#ffffff'}),price(.5,.915,.065,.6),phone(.5,.97,.033,.9,{color:'#ffffff'}),off(.83,.18)];
+ if(tpl==='sale')return[L('circle',{role:'deco',x:.86,y:.1,bw:.55,fill:ac,op:.2}),brand(.5,.06,.045,.9),head(.5,.17,.11,.94,{font:'anek',rot:-4,shadow:1}),P(.5,.49,.78,.44),off(.82,.32),name(.5,.76,.055,.9),old(.5,.825,.042,.5),price(.5,.89,.1,.8),phone(.5,.965,.034,.9,{fill:'#000000',color:'#ffffff'})];
+ if(tpl==='minimal')return[brand(.5,.07,.038,.9,{bold:0}),P(.5,.45,.8,.56),name(.5,.79,.055,.9,{font:'serif'}),price(.5,.865,.065,.7),phone(.5,.95,.03,.9,{bold:0})];
+ return[brand(.5,.075,.05,.9),head(.5,.17,.064,.92),P(.5,.49,.74,.46),name(.5,.775,.055,.9),old(.5,.84,.04,.5),price(.5,.9,.08,.8),phone(.5,.965,.035,.9),off(.84,.3)];}
+function apply(tpl){S.tpl=tpl;const keep=S.layers.filter(l=>!l.role);S.layers=[...layout(tpl),...keep];sel=''}
+function fresh(){S={size:'fb45',w:1080,h:1350,tpl:'classic',theme:THEMES[0],bg:{c1:THEMES[0][0],c2:THEMES[0][1],grad:1,img:'',fit:'cover',dim:0},pid:goods()[0]?.id||'',line:FEST[0],price:'',old:'',layers:[]};S.layers=layout('classic')}
+
+const textOf=l=>{if(l.text!=null&&l.text!=='')return l.text;const g=prod(),pr=n(S.price||g?.price),old=n(S.old);
+ switch(l.role){case'brand':return D.biz.name||'';case'line':return S.line;case'name':return g?.name||'';case'price':return pr?fmt(pr):'';case'old':return old>pr&&pr?'আগের দাম '+fmt(old):'';case'phone':return D.biz.phone?'অর্ডার করুন: '+D.biz.phone:'';case'off':return old>pr&&pr?Math.round((old-pr)/old*100)+'% ছাড়':''}return l.text||''};
+const srcOf=l=>l.role==='prod'?(l.src||prod()?.img||''):l.src;
+
+/* ---- drawing ---- */
+const cache=new Map();
+const load=src=>new Promise(ok=>{if(!src)return ok(null);const c=cache.get(src);if(c)return ok(c);const i=new Image();i.onload=()=>{cache.set(src,i);ok(i)};i.onerror=()=>ok(null);i.src=src});
+const fontOf=(l,px)=>`${l.bold?700:400} ${px}px ${(FONTS.find(f=>f[0]===l.font)||FONTS[0])[2]}`;
+const lines=(x,text,max)=>String(text).split('\n').flatMap(par=>{const out=[];let cur='';for(const w of par.split(/\s+/)){if(cur&&x.measureText(cur+' '+w).width>max){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}out.push(cur);return out});
+const fit=(x,img,bx,by,bw,bh,cover)=>{const k=(cover?Math.max:Math.min)(bw/img.width,bh/img.height),w=img.width*k,h=img.height*k;
+ if(cover){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip()}x.drawImage(img,bx+(bw-w)/2,by+(bh-h)/2,w,h);if(cover)x.restore();return cover?[bw,bh]:[w,h]};
+async function paint(cv,W,H,marks){const s=S,imgs=new Map();
+ for(const src of[s.bg.img,...s.layers.filter(l=>l.t==='img').map(srcOf)])if(src)imgs.set(src,await load(src));
+ try{await Promise.all(s.layers.filter(l=>l.t==='text'||l.t==='badge').map(l=>document.fonts.load(fontOf(l,40),textOf(l)||'অ')))}catch{}
+ if(s!==S&&marks)return;
+ if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;const x=cv.getContext('2d'),m=Math.min(W,H);x.clearRect(0,0,W,H);
+ if(s.bg.grad){const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,s.bg.c1);g.addColorStop(1,s.bg.c2);x.fillStyle=g}else x.fillStyle=s.bg.c1;x.fillRect(0,0,W,H);
+ const bi=imgs.get(s.bg.img);if(bi)fit(x,bi,0,0,W,H,s.bg.fit!=='contain');
+ if(s.bg.dim>0){x.fillStyle=`rgba(0,0,0,${s.bg.dim})`;x.fillRect(0,0,W,H)}
+ for(const l of s.layers){l._box=null;if(l.hide)continue;const cx=l.x*W,cy=l.y*H;let w=0,h=0;
+  x.save();x.globalAlpha=l.op;x.translate(cx,cy);x.rotate(l.rot*Math.PI/180);
+  if(l.shadow){x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=m*.015;x.shadowOffsetY=m*.006}
+  if(l.t==='rect'){w=l.bw*W;h=l.bh*H;x.fillStyle=l.fill||'#000';x.beginPath();x.roundRect?x.roundRect(-w/2,-h/2,w,h,(l.round||0)*m):x.rect(-w/2,-h/2,w,h);x.fill()}
+  else if(l.t==='circle'){w=h=l.bw*m;x.fillStyle=l.fill||'#000';x.beginPath();x.arc(0,0,w/2,0,7);x.fill()}
+  else if(l.t==='img'){const i=imgs.get(srcOf(l));if(i){[w,h]=fit(x,i,-l.bw*W/2,-l.bh*H/2,l.bw*W,l.bh*H,l.cover)}}
+  else if(l.t==='qr'){const u=l.src||window.__menuLink(0,'gift')||window.__menuLink(0)||(D.biz.phone?'tel:'+D.biz.phone:'');if(u){const q=qrcode(0,'M');q.addData(u);q.make();const c=q.getModuleCount(),d=l.bw*m,u1=d/(c+4);w=h=d;x.fillStyle='#fff';x.fillRect(-d/2,-d/2,d,d);x.fillStyle='#000';for(let r=0;r<c;r++)for(let k=0;k<c;k++)if(q.isDark(r,k))x.fillRect(-d/2+(k+2)*u1,-d/2+(r+2)*u1,u1+.6,u1+.6)}}
+  else if(l.t==='badge'){const t=textOf(l);if(t){w=h=l.bw*m;x.fillStyle=l.fill||'#dc2626';x.beginPath();for(let i=0;i<32;i++){const r=i%2?w*.44:w/2,a=i*Math.PI/16;x.lineTo(r*Math.cos(a),r*Math.sin(a))}x.fill();x.shadowColor='transparent';
+     let px=l.s*m;x.textAlign='center';x.textBaseline='middle';x.fillStyle=l.color;const ws=String(t).split(' ');x.font=fontOf(l,px);const wide=Math.max(...ws.map(v=>x.measureText(v).width));if(wide>w*.72){px*=w*.72/wide;x.font=fontOf(l,px)}ws.forEach((v,i)=>x.fillText(v,0,(i-(ws.length-1)/2)*px*1.15))}}
+  else{const t=textOf(l);if(t){let px=l.s*m;x.font=fontOf(l,px);const max=l.bw*W,ls=lines(x,t,max),lh=px*1.3,tw=Math.min(max,Math.max(...ls.map(v=>x.measureText(v).width)));w=tw;h=ls.length*lh;
+     const ax=l.align==='left'?-tw/2:l.align==='right'?tw/2:0;x.textAlign=l.align;x.textBaseline='middle';
+     if(l.fill){x.fillStyle=l.fill;x.beginPath();const p=px*.35;x.roundRect?x.roundRect(-w/2-p,-h/2-p/2,w+2*p,h+p,p):x.rect(-w/2-p,-h/2-p/2,w+2*p,h+p);x.fill();x.shadowColor='transparent'}
+     ls.forEach((v,i)=>{const y=(i-(ls.length-1)/2)*lh;if(l.line){x.lineWidth=px*.12;x.lineJoin='round';x.strokeStyle=l.lc||'#000';x.strokeText(v,ax,y,max)}x.fillStyle=l.color;x.fillText(v,ax,y,max);
+      if(l.role==='old'){const vw=Math.min(max,x.measureText(v).width),x0=ax-(l.align==='left'?0:l.align==='right'?vw:vw/2);x.fillRect(x0,y,vw,Math.max(2,px*.07))}})}}
+  x.restore();if(w&&h)l._box=[cx,cy,w,h]}
+ if(marks){if(guide.x){x.fillStyle='#22d3ee';x.fillRect(W/2-1,0,2,H)}if(guide.y){x.fillStyle='#22d3ee';x.fillRect(0,H/2-1,W,2)}
+  const l=s.layers.find(a=>a.id===sel);if(l?._box){const[cx,cy,w,h]=l._box;x.save();x.translate(cx,cy);x.rotate(l.rot*Math.PI/180);x.setLineDash([m*.015,m*.01]);x.lineWidth=Math.max(2,m*.004);x.strokeStyle='#22d3ee';x.strokeRect(-w/2,-h/2,w,h);x.setLineDash([]);x.fillStyle='#22d3ee';x.beginPath();x.arc(w/2,h/2,m*.022,0,7);x.fill();x.restore()}}}
+const pscale=()=>Math.min(1,1080/Math.max(S.w,S.h));
+let busy=false,again=false;
+async function draw(){const c=document.getElementById('poster');if(!c)return;if(busy){again=true;return}busy=true;try{await paint(c,Math.round(S.w*pscale()),Math.round(S.h*pscale()),true)}finally{busy=false;if(again){again=false;draw()}}}
+const output=async(type='image/png')=>{const c=document.createElement('canvas');await paint(c,S.w,S.h,false);return new Promise(ok=>c.toBlob(ok,type,.93))};
+
+/* ---- side panel ---- */
+const opts=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+const sec=(k,title,body)=>`<details data-zsec=${k} ${openSet.has(k)?'open':''}><summary>${title}</summary>${body}</details>`;
+const range=(k,label,v,min,max,step)=>`<label>${label}</label><input type=range data-zv=${k} min=${min} max=${max} step=${step} value="${v}">`;
+const color=(k,label,v,attr='data-zv')=>`<label>${label}</label><input type=color ${attr}=${k} value="${esc(v||'#000000')}">`;
+const file=(k,label)=>`<label>${label}</label><input type=file accept="image/*" data-zf=${k}>`;
+const roleName={brand:'ব্যবসার নাম',line:'শিরোনাম',name:'পণ্যের নাম',price:'দাম',old:'আগের দাম',phone:'ফোন নম্বর',off:'ছাড়ের ব্যাজ',prod:'পণ্যের ছবি',deco:'টেমপ্লেটের আকৃতি'},kind={text:'লেখা',img:'ছবি / স্টিকার',rect:'আয়তক্ষেত্র',circle:'বৃত্ত',badge:'ব্যাজ',qr:'QR কোড'};
+const lname=l=>roleName[l.role]||kind[l.t];
+function selPanel(){const l=S.layers.find(a=>a.id===sel);if(!l)return'<p>পোস্টারের যেকোনো লেখা বা ছবিতে চাপ দিন। তারপর টেনে সরান, কোণের গোল বিন্দু টেনে ছোট-বড় করুন।</p>';
+ const txt=l.t==='text'||l.t==='badge';
+ return`<p><b>${lname(l)}</b></p>${txt?`<label>লেখা</label><textarea data-zv=text rows=2></textarea><label>ফন্ট</label><select data-zv=font>${opts(FONTS.map(f=>[f[0],f[1]]),l.font)}</select>${range('s','লেখার আকার',l.s,.015,.3,.005)}${range('bw',l.t==='badge'?'ব্যাজের আকার':'লেখার প্রস্থ',l.bw,.1,1,.01)}${color('color','লেখার রং',l.color)}${color('fill',l.t==='badge'?'ব্যাজের রং':'লেখার পেছনের রং',l.fill||'#000000')}
+ <div class=pchips><button class="btn alt ${l.bold?'on':''}" data-zact=bold>বোল্ড</button>${l.t==='text'?`<button class="btn alt ${l.align==='left'?'on':''}" data-zact=left>বামে</button><button class="btn alt ${l.align==='center'?'on':''}" data-zact=center>মাঝে</button><button class="btn alt ${l.align==='right'?'on':''}" data-zact=right>ডানে</button><button class="btn alt ${l.line?'on':''}" data-zact=line>আউটলাইন</button>${l.fill?'<button class="btn alt" data-zact=nofill>পেছনের রং সরান</button>':''}`:''}</div>`
+ :l.t==='rect'?`${range('bw','প্রস্থ',l.bw,.05,1,.01)}${range('bh','উচ্চতা',l.bh,.02,1,.01)}${range('round','কোণ গোল',l.round||0,0,.1,.005)}${color('fill','রং',l.fill)}`
+ :l.t==='circle'?`${range('bw','আকার',l.bw,.05,1.4,.01)}${color('fill','রং',l.fill)}`
+ :l.t==='qr'?`${range('bw','আকার',l.bw,.08,.8,.01)}<label>QR-এর লিংক (খালি থাকলে অনলাইন মেনু বা ফোন)</label><input data-zv=src value="${esc(l.src||'')}">`
+ :`${range('bw','প্রস্থ',l.bw,.05,1.5,.01)}${range('bh','উচ্চতা',l.bh,.05,1.5,.01)}${file('swap','ছবি বদলান')}<div class=pchips><button class="btn alt ${l.cover?'on':''}" data-zact=cover>ঘর ভরে কাটুন</button></div>`}
+ ${range('rot','ঘোরান',l.rot,-180,180,1)}${range('op','স্বচ্ছতা',l.op,.05,1,.05)}
+ <div class=pchips><button class="btn alt ${l.shadow?'on':''}" data-zact=shadow>ছায়া</button><button class="btn alt" data-zact=cx>মাঝ বরাবর</button><button class="btn alt" data-zact=front>সামনে আনুন</button><button class="btn alt" data-zact=back>পেছনে নিন</button><button class="btn alt" data-zact=dup>কপি</button><button class="btn alt" data-zact=hide>লুকান</button><button class="btn alt" data-zact=remove>মুছুন</button></div>`}
+function panel(){const G=goods(),b=S.bg,saved=R('poster').sort((a,c)=>(c.u||0)>(a.u||0)?1:-1);
+ return sec('size','সাইজ',`<select data-zs=size>${opts(SIZES.map(z=>[z[0],z[1]]),S.size)}</select><div class=row2><div><label>প্রস্থ (px)</label><input data-zs=w type=number min=200 max=4000 value="${S.w}"></div><div><label>উচ্চতা (px)</label><input data-zs=h type=number min=200 max=4000 value="${S.h}"></div></div>`)
+ +sec('tpl','টেমপ্লেট ও নিজের ডিজাইন',`<div class=pchips>${TPL.map(([k,t])=>`<button class="btn alt ${S.tpl===k?'on':''}" data-zact=tpl data-k=${k}>${t}</button>`).join('')}</div>${file('design','নিজের ডিজাইন আপলোড করুন (Canva, Photoshop ইত্যাদির ছবি)')}<p class=sub>আপলোড করলে পোস্টারের মাপ আপনার ডিজাইনের মাপে হবে। তার উপর লেখা, দাম, লোগো যোগ করতে পারবেন।</p>`)
+ +sec('offer','পণ্য ও অফার',`<label>পণ্য</label><select data-zs=pid><option value="">পণ্য ছাড়া</option>${opts(G.map(g=>[g.id,g.name]),S.pid)}</select><label>তৈরি শিরোনাম</label><select data-zs=line>${opts(FEST.map(f=>[f,f]),S.line)}</select><div class=row2><div><label>অফার মূল্য</label><input data-zs=price type=number value="${esc(S.price)}"></div><div><label>আগের দাম (ছাড় দেখাতে)</label><input data-zs=old type=number value="${esc(S.old)}"></div></div>`)
+ +sec('bg','ব্যাকগ্রাউন্ড ও রং',`<div class=pchips>${THEMES.map((t,i)=>`<button class=psw data-zact=theme data-k=${i} title="${i+1}" style="background:linear-gradient(135deg,${t[0]} 50%,${t[3]} 50%)"></button>`).join('')}</div><div class=row2><div>${color('c1','রং ১',b.c1,'data-zb')}</div><div>${color('c2','রং ২',b.c2,'data-zb')}</div></div><div class=pchips><button class="btn alt ${b.grad?'on':''}" data-zact=grad>দুই রঙের মিশ্রণ</button></div>${file('bg','ব্যাকগ্রাউন্ড ছবি')}${b.img?`<div class=pchips><button class="btn alt ${b.fit==='cover'?'on':''}" data-zact=fit data-k=cover>ভরে দিন</button><button class="btn alt ${b.fit==='contain'?'on':''}" data-zact=fit data-k=contain>পুরো ছবি দেখান</button><button class="btn alt" data-zact=nobg>ছবি সরান</button></div>`:''}<label>অন্ধকার করুন (লেখা স্পষ্ট করতে)</label><input type=range data-zb=dim min=0 max=.8 step=.05 value="${b.dim}">`)
+ +sec('add','যোগ করুন',`<div class=pchips><button class="btn alt" data-zact=add data-k=text>+ লেখা</button><button class="btn alt" data-zact=add data-k=rect>+ আয়তক্ষেত্র</button><button class="btn alt" data-zact=add data-k=circle>+ বৃত্ত</button><button class="btn alt" data-zact=add data-k=badge>+ ব্যাজ</button><button class="btn alt" data-zact=add data-k=qr>+ QR কোড</button>${D.biz.logo?'<button class="btn alt" data-zact=add data-k=logo>+ ব্যবসার লোগো</button>':''}</div>${file('add','ছবি, লোগো বা স্টিকার আপলোড')}`)
+ +sec('sel','বাছাই করা অংশ',selPanel())
+ +sec('layers','সব অংশ',`<div class=pchips>${S.layers.map(l=>`<button class="btn alt ${l.id===sel?'on':''}" data-zact=pick data-k=${l.id}>${l.hide?'🚫 ':''}${lname(l)}</button>`).join('')||'কিছু নেই'}</div>`)
+ +sec('saved','সংরক্ষিত ডিজাইন',`<div class=psaved>${saved.map(r=>`<div><img src="${esc(r.thumb||'')}" alt="" data-zact=open data-k="${esc(r.id)}"><br>${esc(r.name)}<br><button class="btn alt" data-zact=del data-k="${esc(r.id)}">মুছুন</button></div>`).join('')||'এখনো কোনো ডিজাইন সংরক্ষণ করা হয়নি।'}</div>`)}
+function refresh(){const p=document.getElementById('pside');if(!p)return draw();p.innerHTML=panel();const l=S.layers.find(a=>a.id===sel),t=p.querySelector('textarea[data-zv=text]');if(t&&l)t.value=textOf(l);draw()}
+
+V.poster=()=>{if(!S)fresh();if(S.pid&&!prod())S.pid=goods()[0]?.id||'';setTimeout(()=>{mount();refresh()});
+ return`<h2>অফার পোস্টার</h2><p class=sub>যেকোনো সাইজে অফার পোস্টার বানান, অথবা নিজের ডিজাইন আপলোড করে সাজান।</p>
+ <div class=bar><button class=btn data-zact=png>PNG নামান</button><button class="btn alt" data-zact=jpg>JPG নামান</button><button class="btn alt" data-zact=share>শেয়ার করুন</button><button class="btn alt" data-zact=copy>ক্যাপশন কপি</button><button class="btn alt" data-zact=print>প্রিন্ট</button><button class="btn alt" data-zact=undo>আগের অবস্থা</button><button class="btn alt" data-zact=new>নতুন</button></div>
+ <div class=bar><button class=btn data-zact=save>ডিজাইন সংরক্ষণ</button><button class="btn alt" data-zact=plan>পোস্ট শিডিউলে দিন</button></div>
+ <div class=pstu><div class="card pstage"><canvas id=poster></canvas></div><div id=pside></div></div>`};
+
+/* ---- move and resize on the canvas ---- */
+const at=e=>{const c=e.target,r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+const local=(l,px,py)=>{const[cx,cy]=l._box,a=-l.rot*Math.PI/180,dx=px-cx,dy=py-cy;return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]};
+function mount(){const c=document.getElementById('poster');if(!c||c.dataset.on)return;c.dataset.on=1;
+ c.addEventListener('pointerdown',e=>{const[px,py]=at(e),m=Math.min(c.width,c.height),cur=S.layers.find(l=>l.id===sel&&l._box&&!l.hide);let hit=null,size=false;
+  if(cur){const[x,y]=local(cur,px,py);if(Math.hypot(x-cur._box[2]/2,y-cur._box[3]/2)<m*.05){hit=cur;size=true}}
+  // a full-size photo or panel should not steal the touch from what sits on it: topmost wins
+  if(!hit)hit=[...S.layers].reverse().find(l=>{if(!l._box||l.hide)return false;const[x,y]=local(l,px,py);return Math.abs(x)<=l._box[2]/2+m*.01&&Math.abs(y)<=l._box[3]/2+m*.01});
+  const was=sel;sel=hit?.id||'';if(hit){snap();drag={l:hit,size,px,py,o:{...hit},w:hit._box[2],h:hit._box[3],moved:false};c.setPointerCapture(e.pointerId);e.preventDefault()}
+  if(sel!==was){openSet.add('sel');refresh()}else draw()});
+ c.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=at(e),{l,o}=drag;drag.moved=true;
+  if(drag.size){const[cx,cy]=l._box,k=clamp(Math.hypot(px-cx,py-cy)/Math.max(1,Math.hypot(drag.px-cx,drag.py-cy)),.1,8);
+   if(l.t==='text'){l.s=clamp(o.s*k,.01,.4);l.bw=clamp(o.bw*k,.1,1.2)}else{l.bw=clamp(o.bw*k,.03,1.6);l.bh=clamp(o.bh*k,.02,1.6);if(l.t==='badge')l.s=clamp(o.s*k,.01,.4)}}
+  else{l.x=clamp(o.x+(px-drag.px)/c.width,0,1);l.y=clamp(o.y+(py-drag.py)/c.height,0,1);guide={x:Math.abs(l.x-.5)<.012,y:Math.abs(l.y-.5)<.012};if(guide.x)l.x=.5;if(guide.y)l.y=.5}
+  draw()});
+ const end=()=>{if(!drag)return;const moved=drag.moved;if(!moved)undo.pop();drag=null;guide={};if(moved)refresh();else draw()};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+document.addEventListener('keydown',e=>{if(view!=='poster'||!sel||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const l=S.layers.find(a=>a.id===sel),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(l&&d){e.preventDefault();const k=e.shiftKey?.02:.003;snap();l.x=clamp(l.x+d[0]*k,0,1);l.y=clamp(l.y+d[1]*k,0,1);draw()}
+ else if(l&&e.key==='Delete'){snap();S.layers=S.layers.filter(a=>a!==l);sel='';refresh()}});
+
+/* ---- controls ---- */
+const read=(f,max,cb)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+   cb(c.toDataURL(f.type==='image/jpeg'?'image/jpeg':'image/png',.92),i.width,i.height)};i.onerror=()=>{URL.revokeObjectURL(u);alert('এই ছবি পড়া যায়নি।')};i.src=u};
+const addImg=(src,w,h,o)=>{const m=Math.min(S.w,S.h),k=m*.35/Math.max(w,h),l=L('img',{src,bw:w*k/S.w,bh:h*k/S.h,...o});S.layers.push(l);sel=l.id;openSet.add('sel');refresh()};
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.zsec;if(k)e.target.open?openSet.add(k):openSet.delete(k)},true);
+document.addEventListener('focusin',e=>{if(e.target.dataset?.zv||e.target.dataset?.zb)snap()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{},l=S&&S.layers.find(a=>a.id===sel);
+ if(d.zv&&l){l[d.zv]=['text','font','color','fill','src'].includes(d.zv)?t.value:+t.value;draw()}else if(d.zb){S.bg[d.zb]=d.zb==='dim'?+t.value:t.value;draw()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+ if(d.zs){snap();const k=d.zs,v=t.value;
+  if(k==='size'){S.size=v;const z=SIZES.find(a=>a[0]===v);if(v!=='custom'){S.w=z[2];S.h=z[3];if(S.tpl!=='own')apply(S.tpl)}}
+  else if(k==='w'||k==='h'){S[k]=clamp(Math.round(n(v))||1080,200,4000);S.size='custom';if(S.tpl!=='own')apply(S.tpl)}
+  else{S[k]=v;if(k==='pid'){S.price='';S.old=''}if(k==='line')S.layers.forEach(a=>{if(a.role==='line')a.text=''})}
+  refresh();return}
+ if(!d.zf||!t.files?.[0])return;const f=t.files[0],k=d.zf;t.value='';
+ if(k==='design')read(f,4000,(src,w,h)=>{snap();const s=Math.min(1,4000/Math.max(w,h));S.w=clamp(Math.round(w*s),200,4000);S.h=clamp(Math.round(h*s),200,4000);S.size='custom';S.bg.img=src;S.bg.fit='cover';S.bg.dim=0;apply('own');openSet.add('add');refresh()});
+ else if(k==='bg')read(f,2480,src=>{snap();S.bg.img=src;refresh()});
+ else if(k==='add')read(f,1200,(src,w,h)=>{snap();addImg(src,w,h)});
+ else if(k==='swap')read(f,1600,src=>{const l=S.layers.find(a=>a.id===sel);if(l){snap();l.src=src;refresh()}})});
+
+const caption=()=>{const g=prod(),u=window.__menuLink(0,'gift')||window.__menuLink(0),pr=n(S.price||g?.price);return[S.line,g&&g.name+(pr?' — '+fmt(pr):''),D.biz.phone&&'অর্ডার করুন: '+D.biz.phone,u,D.biz.name].filter(Boolean).join('\n')};
+const download=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+// saved copies are kept small: the browser (offline) and the cloud both limit how much one record can hold
+const squeeze=async(src,max,q)=>{if(!src?.startsWith('data:'))return src;const i=await load(src);if(!i)return src;const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);
+ const clear=x.getImageData(0,0,c.width,c.height).data.some((v,j)=>j%4===3&&v<250),out=c.toDataURL(clear?'image/webp':'image/jpeg',q);return out.length<src.length?out:src};
+const thumb=async(w)=>{const c=document.createElement('canvas'),k=w/Math.max(S.w,S.h);await paint(c,Math.round(S.w*k),Math.round(S.h*k),false);return c.toDataURL('image/jpeg',.72)};
+async function pack(){let doc;for(const[bg,im,q]of[[1600,800,.82],[1080,500,.75],[800,360,.65],[600,260,.55]]){const d=structuredClone(S);d.layers.forEach(l=>delete l._box);d.bg.img=await squeeze(d.bg.img,bg,q);for(const l of d.layers)if(l.t==='img')l.src=await squeeze(l.src,im,q);doc=JSON.stringify(d);if(doc.length<600000)return doc}return doc.length<850000?doc:null}
+
+document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-zact]');if(!b||view!=='poster')return;const a=b.dataset.zact,k=b.dataset.k,l=S.layers.find(x=>x.id===sel);
+ if(a==='png'||a==='jpg'){download(await output(a==='jpg'?'image/jpeg':'image/png'),`offer-${S.w}x${S.h}.${a}`);return}
+ if(a==='share'){const blob=await output(),f=new File([blob],'offer.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f],text:caption()}).catch(()=>{});alert('এই ডিভাইসে সরাসরি শেয়ার হয় না। ছবি নামানো হচ্ছে।');return download(blob,'offer.png')}
+ if(a==='copy'){const t=caption();navigator.clipboard.writeText(t).then(()=>alert('ক্যাপশন কপি হয়েছে।'),()=>prompt('ক্যাপশন কপি করুন',t));return}
+ if(a==='print'){const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন।');return}const url=URL.createObjectURL(await output()),i=w.document.createElement('img');w.document.title='Poster';const st=w.document.createElement('style');st.textContent='@page{margin:0}body{margin:0}img{width:100%;max-height:100vh;object-fit:contain}';w.document.head.appendChild(st);i.onload=()=>w.print();i.src=url;w.document.body.appendChild(i);return}
+ if(a==='save'){const old=D.items.poster[saveId],name=prompt('ডিজাইনের নাম',old&&!old.del?old.name:S.line);if(!name)return;const doc=await pack();if(!doc){alert('ডিজাইনে ছবি অনেক বেশি, সংরক্ষণ করা গেল না। কিছু ছবি সরিয়ে আবার চেষ্টা করুন।');return}
+  const r={...(old&&!old.del&&old.name===name?old:{}),name,date:today(),thumb:await thumb(220),doc};put('poster',r);saveId=r.id;
+  alert($('#save')?.classList.contains('bad')?'এই ব্রাউজারে জায়গা শেষ। এখনই ব্যাকআপ নিন, কিছু পুরোনো ছবি বা ডিজাইন মুছুন।':'ডিজাইন সংরক্ষণ হয়েছে।');openSet.add('saved');refresh();return}
+ if(a==='plan'){const g=prod();put('dpost',{title:`${S.line}${g?' — '+g.name:''}`,client:'',date:today(),time:'20:00',type:'পোস্ট',st:'ডিজাইন হচ্ছে',plats:{Facebook:{done:''}},designer:'',camp:'',caption:caption(),tags:'',brief:'',link:'',boost:'',img:await thumb(640)});alert('আজকের তারিখে পোস্ট শিডিউলে যোগ হয়েছে।');return}
+ if(a==='open'){const r=D.items.poster[k];try{const d=JSON.parse(r.doc);snap();S=d;saveId=k;sel='';refresh()}catch{alert('এই ডিজাইন খোলা গেল না।')}return}
+ if(a==='del'){if(confirm('এই ডিজাইন মুছবেন?')){rm('poster',k);if(saveId===k)saveId='';refresh()}return}
+ if(a==='undo'){const p=undo.pop();if(p){S=JSON.parse(p);sel='';refresh()}return}
+ if(a==='new'){snap();saveId='';sel='';fresh();refresh();return}
+ if(a==='pick'){sel=k;openSet.add('sel');refresh();return}
+ snap();
+ if(a==='tpl'){if(k==='own'){apply('own');openSet.add('add')}else apply(k)}
+ else if(a==='theme'){const t=THEMES[+k],prev=S.theme;S.theme=t;S.bg.c1=t[0];S.bg.c2=t[1];for(const x of S.layers){for(const p of['color','fill']){const i=[prev[0],prev[2],prev[3]].indexOf(x[p]);if(i>=0)x[p]=[t[0],t[2],t[3]][i]}}}
+ else if(a==='grad')S.bg.grad=S.bg.grad?0:1;
+ else if(a==='fit')S.bg.fit=k;
+ else if(a==='nobg')S.bg.img='';
+ else if(a==='add'){if(k==='logo'){const i=await load(D.biz.logo);if(i)addImg(D.biz.logo,i.width,i.height,{y:.12});return}
+  const fg=S.theme[2],ac=S.theme[3],nl=k==='text'?L('text',{text:'আপনার লেখা',color:fg,s:.06,bw:.8}):k==='rect'?L('rect',{fill:ac,bw:.6,bh:.12,round:.02}):k==='circle'?L('circle',{fill:ac,bw:.25}):k==='badge'?L('badge',{text:'নতুন',fill:ac,color:S.theme[0],bw:.22,s:.055}):L('qr',{bw:.22,x:.84,y:.86});S.layers.push(nl);sel=nl.id;openSet.add('sel')}
+ else if(l){if(a==='bold')l.bold=l.bold?0:1;else if(a==='left'||a==='center'||a==='right')l.align=a;else if(a==='line')l.line=l.line?0:1;else if(a==='nofill')l.fill='';else if(a==='shadow')l.shadow=l.shadow?0:1;else if(a==='cover')l.cover=l.cover?0:1;else if(a==='cx')l.x=.5;else if(a==='hide')l.hide=l.hide?0:1;
+  else if(a==='front'||a==='back'){S.layers=S.layers.filter(x=>x!==l);S.layers[a==='front'?'push':'unshift'](l)}
+  else if(a==='dup'){const c={...l,id:rid(),role:'',text:l.t==='text'||l.t==='badge'?textOf(l):l.text,src:l.t==='img'?srcOf(l):l.src,x:clamp(l.x+.03,0,1),y:clamp(l.y+.03,0,1)};delete c._box;S.layers.push(c);sel=c.id}
+  else if(a==='remove'){S.layers=S.layers.filter(x=>x!==l);sel=''}}
+ refresh()});
+
+Object.assign(EN,{"পোস্টার ডিজাইন": "Poster designs", "ডিজাইনের নাম": "Design name", "স্কয়ার পোস্ট (": "Square post (", "স্টোরি / স্ট্যাটাস / রিল (": "Story / status / reel (", "লিংক / অ্যাড (": "link / ad (", "কভার": "cover", "লিফলেট": "leaflet", "ব্যানার (": "Banner (", "ভিজিটিং / অফার কার্ড": "Visiting / offer card", "নিজের মাপ (পিক্সেল)": "Custom size (pixels)", "বিজয় দিবস অফার": "Victory Day offer", "স্বাধীনতা দিবস অফার": "Independence Day offer", "ধামাকা সেল": "Blockbuster sale", "স্টক ক্লিয়ারেন্স": "Stock clearance", "নতুন কালেকশন": "New collection", "সীমিত সময়ের অফার": "Limited time offer", "ফ্রি ডেলিভারি": "Free delivery", "আজকের স্পেশাল মেনু": "Today’s special menu", "ক্লাসিক": "Classic", "দুই ভাগ": "Split", "বড় ছবি": "Big photo", "সেল": "Sale", "সাদামাটা": "Minimal", "নিজের ডিজাইন": "Own design", "পণ্যের ছবি": "Product photo", "টেমপ্লেটের আকৃতি": "Template shape", "ছাড়ের ব্যাজ": "Discount badge", "আগের দাম": "Old price", "পণ্যের নাম": "Product name", "ফোন নম্বর": "Phone number", "আয়তক্ষেত্র": "Rectangle", "বৃত্ত": "Circle", "ব্যাজ": "Badge", "হিন্দ শিলিগুড়ি": "Hind Siliguri", "আনেক বাংলা": "Anek Bangla", "সেরিফ": "Serif", "মোটা ইংরেজি": "Bold English", "হাতের লেখা": "Handwriting", "মনো": "Mono", "লেখার আকার": "Text size", "ব্যাজের আকার": "Badge size", "লেখার প্রস্থ": "Text width", "লেখার রং": "Text color", "ব্যাজের রং": "Badge color", "লেখার পেছনের রং": "Text background", "বোল্ড": "Bold", "বামে": "Left", "মাঝে": "Center", "ডানে": "Right", "আউটলাইন": "Outline", "পেছনের রং সরান": "Remove background", "কোণ গোল": "Rounded corners", "-এর লিংক (খালি থাকলে অনলাইন মেনু বা ফোন)": " link (empty: online menu or phone)", "ছবি বদলান": "Replace image", "ঘর ভরে কাটুন": "Crop to fill", "ঘোরান": "Rotate", "স্বচ্ছতা": "Opacity", "ছায়া": "Shadow", "মাঝ বরাবর": "Center it", "সামনে আনুন": "Bring to front", "পেছনে নিন": "Send to back", "লুকান": "Hide", "পোস্টারের যেকোনো লেখা বা ছবিতে চাপ দিন। তারপর টেনে সরান, কোণের গোল বিন্দু টেনে ছোট-বড় করুন।": "Tap any text or picture on the poster. Drag to move; drag the round corner dot to resize.", "টেমপ্লেট ও নিজের ডিজাইন": "Template & own design", "নিজের ডিজাইন আপলোড করুন (": "Upload your own design (", "ইত্যাদির ছবি)": "etc. image)", "আপলোড করলে পোস্টারের মাপ আপনার ডিজাইনের মাপে হবে। তার উপর লেখা, দাম, লোগো যোগ করতে পারবেন।": "The poster takes the size of your design. You can add text, price and logo on top.", "পণ্য ও অফার": "Product & offer", "পণ্য ছাড়া": "No product", "তৈরি শিরোনাম": "Ready headlines", "আগের দাম (ছাড় দেখাতে)": "Old price (to show discount)", "ব্যাকগ্রাউন্ড ও রং": "Background & colors", "রং ১": "Color 1", "রং ২": "Color 2", "দুই রঙের মিশ্রণ": "Two-color blend", "ব্যাকগ্রাউন্ড ছবি": "Background image", "অন্ধকার করুন (লেখা স্পষ্ট করতে)": "Darken (to make text readable)", "ব্যবসার লোগো": "Business logo", "ছবি, লোগো বা স্টিকার আপলোড": "Upload image, logo or sticker", "বাছাই করা অংশ": "Selected item", "সব অংশ": "All layers", "সংরক্ষিত ডিজাইন": "Saved designs", "এখনো কোনো ডিজাইন সংরক্ষণ করা হয়নি।": "No designs saved yet.", "যেকোনো সাইজে অফার পোস্টার বানান, অথবা নিজের ডিজাইন আপলোড করে সাজান।": "Make offer posters in any size, or upload your own design and decorate it.", "আগের অবস্থা": "Undo", "ডিজাইন সংরক্ষণ": "Save design", "পোস্ট শিডিউলে দিন": "Add to post schedule", "উচ্চতা (": "Height (", "প্রস্থ (": "Width (", "স্কয়ার পোস্ট": "Square post", "স্টোরি / স্ট্যাটাস / রিল": "Story / status / reel", "লিংক / অ্যাড": "link / ad", "ব্যানার": "Banner", "নিজের মাপ (পিক্সেল": "Custom size (pixels", "-এর লিংক (খালি থাকলে অনলাইন মেনু বা ফোন": " link (empty: online menu or phone", "নিজের ডিজাইন আপলোড করুন": "Upload your own design", "ইত্যাদির ছবি": "etc. image", "আগের দাম (ছাড় দেখাতে": "Old price (to show discount", "অন্ধকার করুন (লেখা স্পষ্ট করতে": "Darken (to make text readable", "উচ্চতা": "Height", "প্রস্থ": "Width"});
+for(const[k,v]of Object.entries(EN))if(/[।]$/.test(k))EN[k.slice(0,-1)]??=String(v).replace(/\.$/,'');
 })();
 /* ===== Business OS cloud: sign-in, many businesses, offline-first sync ===== */
 (()=>{
