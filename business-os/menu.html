@@ -19,7 +19,7 @@ select,input,textarea{font:inherit;width:100%;padding:10px;border:1px solid #cdd
 <div id="bar" hidden><button id="open"></button></div><div id="cart" hidden></div>
 <script>
 const API='https://vzxmipfczwnkaynhoavm.supabase.co/rest/v1/rpc/',KEY='sb_publishable_7BUQbXBomj6mVLUWSRb2pA_NiAqA_Hm';
-const P=new URLSearchParams(location.search),ID=(P.get('m')||'').replace(/[^a-z0-9]/gi,''),TABLE=Math.min(999,parseInt(P.get('t'),10)||0),OUT=P.get('o')||'',GIFT=P.get('c')==='gift',EV=P.get('c')==='event',SV=P.get('c')==='service',SHOP=P.get('c')==='shop'||GIFT||EV||SV,ONE=(P.get('i')||'').slice(0,80);
+const P=new URLSearchParams(location.search),ID=(P.get('m')||'').replace(/[^a-z0-9]/gi,''),TABLE=Math.min(999,parseInt(P.get('t'),10)||0),OUT=P.get('o')||'',GIFT=P.get('c')==='gift',EV=P.get('c')==='event',SV=P.get('c')==='service',WK=P.get('c')==='work',SHOP=P.get('c')==='shop'||GIFT||EV||SV||WK,ONE=(P.get('i')||'').slice(0,80);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let M=null,S={},items=[],cart=new Map(),info={name:'',phone:'',addr:'',note:'',trx:'',coupon:'',rname:'',rphone:'',due:'',msg:'',guests:''},area='',range='',one=ONE,find='',cat='',sent=false,who='',occ='',wrap=false;
 const WHO=['বাবা','মা','ভাই','বোন','স্ত্রী','স্বামী','গার্লফ্রেন্ড','বয়ফ্রেন্ড','ফিয়ান্সে','বন্ধু','ছেলে-মেয়ে','দাদা-দাদি / নানা-নানি','শিক্ষক','সহকর্মী','অন্যান্য'];
@@ -29,7 +29,7 @@ const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka'}).format(ne
 const rpc=(fn,body,ms=8000)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(API+fn,{method:'POST',signal:a.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw Error(j?.message||'HTTP '+r.status);return j}).finally(()=>clearTimeout(t))};
 const money=v=>(M.cur||'৳')+(Math.round(v*100)/100).toLocaleString('en-IN');
 const lines=()=>[...cart.values()],total=()=>lines().reduce((s,l)=>s+l.q*l.p,0),count=()=>lines().reduce((s,l)=>s+l.q,0);
-const closed=()=>!EV&&!SV&&S.open===false;
+const closed=()=>!EV&&!SV&&!WK&&S.open===false;
 const RANGES=[['','যেকোনো বাজেট'],['0-500','৫০০ টাকার মধ্যে'],['500-1000','৫০০ – ১,০০০'],['1000-3000','১,০০০ – ৩,০০০'],['3000-','৩,০০০ টাকার বেশি']];
 const areas=()=>TABLE||EV||SV?[]:S.areas||[];
 const inRange=p=>{if(!range)return true;const[a,b]=range.split('-');return p>=+a&&(!b||p<=+b)};
@@ -39,13 +39,13 @@ function bill(){const sub=total(),c=coupon(),disc=c?Math.min(sub,Math.round(c.pc
 function list(){const q=find.trim().toLowerCase(),show=items.map((i,n)=>[i,n]).filter(([i])=>(!one||i.id===one)&&inRange(i.price)&&(!cat||i.cat===cat)&&(!who||!i.who?.length||i.who.includes(who))&&(!occ||!i.occ?.length||i.occ.includes(occ))&&(!q||(i.name+' '+(i.desc||'')).toLowerCase().includes(q))),cats=[...new Set(show.map(([i])=>i.cat))];
  $('#list').innerHTML=(one?'<button class="q" data-x="all">← সব দেখুন</button>':'')+cats.map(c=>(c?`<h2>${esc(c)}</h2>`:'')+show.filter(([i])=>i.cat===c).map(([i,n])=>`<div class="it">${/^data:image\//.test(i.img||'')?`<img src="${esc(i.img)}" alt="">`:''}<div class="in"><b>${esc(i.name)}</b>${i.desc?`<small>${esc(i.desc)}</small>`:''}
  ${(i.opts||[]).map((o,k)=>`<label class="o"><input type="checkbox" data-o="${n}-${k}" style="width:auto"> ${esc(o[0])}${o[1]?' +'+money(o[1]):''}</label>`).join('')}
- <div class="row"><strong>${SV&&!i.price?'দাম আলোচনা সাপেক্ষে':money(i.price)}</strong>${SHOP&&i.id?`<button class="q" data-share="${n}">↗ শেয়ার</button>`:''}${closed()?'':`<button data-add="${n}" aria-label="${esc(i.name)} যোগ করুন">+ যোগ</button>`}</div></div></div>`).join('')).join('')||'কিছু পাওয়া যায়নি।'}
+ <div class="row">${WK?`${/^https?:\/\//.test(i.link||'')?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">দেখুন ↗</a>`:'<span></span>'}<a href="https://wa.me/${String(M.phone).replace(/\D/g,'')}?text=${encodeURIComponent('এই রকম কাজ করাতে চাই: '+i.name)}">এমন কাজ চাই</a></div></div></div>`:`<strong>${SV&&!i.price?'দাম আলোচনা সাপেক্ষে':money(i.price)}</strong>${SHOP&&i.id?`<button class="q" data-share="${n}">↗ শেয়ার</button>`:''}${closed()?'':`<button data-add="${n}" aria-label="${esc(i.name)} যোগ করুন">+ যোগ</button>`}</div></div></div>`}`).join('')).join('')||'কিছু পাওয়া যায়নি।'}
 function draw(){
- const title=SV?'আমাদের সার্ভিস':EV?'ইভেন্ট বুকিং':GIFT?'গিফট শপ':SHOP?'ক্যাটালগ':'মেনু';document.title=M.name+' — '+title;$('#h').textContent=M.name;$('#sub').textContent=[TABLE?'টেবিল '+TABLE:'',M.addr].filter(Boolean).join(' · ');
+ const title=WK?'আমাদের কাজ':SV?'আমাদের সার্ভিস':EV?'ইভেন্ট বুকিং':GIFT?'গিফট শপ':SHOP?'ক্যাটালগ':'মেনু';document.title=M.name+' — '+title;$('#h').textContent=M.name;$('#sub').textContent=[TABLE?'টেবিল '+TABLE:'',M.addr].filter(Boolean).join(' · ');
  const cats=[...new Set(items.map(i=>i.cat).filter(Boolean))];
  $('#m').innerHTML=(closed()?'<div class="note">এখন অর্ডার নেওয়া বন্ধ আছে। '+title+' দেখতে পারবেন।</div>':'')+(S.notice?`<div class="note">${esc(S.notice)}</div>`:'')+
  (GIFT?`<select id="who" aria-label="কার জন্য"><option value="">কার জন্য? (সবার)</option>${WHO.map(v=>`<option>${v}</option>`).join('')}</select><select id="occ" aria-label="উপলক্ষ"><option value="">উপলক্ষ? (সব)</option>${OCC.map(v=>`<option>${v}</option>`).join('')}</select>`:'')+
- (SHOP&&!EV&&!SV&&items.length>1?`<select id="range" aria-label="বাজেট">${RANGES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select>`:'')+
+ (SHOP&&!EV&&!SV&&!WK&&items.length>1?`<select id="range" aria-label="বাজেট">${RANGES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select>`:'')+
  (items.length>5?`<input id="find" type="search" placeholder="খুঁজুন…" aria-label="খুঁজুন">`:'')+(cats.length>1?`<div class="chips">${['',...cats].map(c=>`<button class="q" data-cat="${esc(c)}">${esc(c||'সব')}</button>`).join('')}</div>`:'')+'<div id="list"></div>';
  if(items.length)list();else $('#list').textContent='এই মুহূর্তে কোনো আইটেম নেই।';bar()}
 function bar(){$('#bar').hidden=!count();$('#open').textContent=SV?`অফার চান · ${count()}টি`:`অর্ডার দেখুন · ${count()}টি · ${money(total())}`}
@@ -100,7 +100,7 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
  else if(d.d!==undefined){if(!--cart.get(d.d).q)cart.delete(d.d);sent=false;showCart();bar()}
  else if(t.id==='send')send(t)});
 (async()=>{try{M=await rpc('get_menu',{p_id:ID},15000);if(!M)return $('#m').textContent='এই মেনুটি এখন চালু নেই।';S=M.set||{};
- items=(SV?M.services||[]:EV?M.events||[]:GIFT?M.gift||[]:SHOP?M.shop||[]:(M.items||[]).filter(i=>!OUT||i.outlet==='সব'||i.outlet===OUT)).map(i=>({...i,price:+i.price||0,opts:(i.opts||[]).map(o=>[String(o[0]),+o[1]||0])}));
+ items=(WK?M.work||[]:SV?M.services||[]:EV?M.events||[]:GIFT?M.gift||[]:SHOP?M.shop||[]:(M.items||[]).filter(i=>!OUT||i.outlet==='সব'||i.outlet===OUT)).map(i=>({...i,price:+i.price||0,opts:(i.opts||[]).map(o=>[String(o[0]),+o[1]||0])}));
  if(SHOP)items.sort((a,b)=>String(a.cat).localeCompare(String(b.cat),'bn'));draw()
 }catch{$('#m').innerHTML='মেনু আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><button onclick="location.reload()">আবার</button>'}})();
 </script></body></html>
