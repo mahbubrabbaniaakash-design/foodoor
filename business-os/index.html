@@ -6713,6 +6713,147 @@ for(const k of['ছুটির আবেদন অপেক্ষায়','�
 Object.assign(EN,{'একই নাম একাধিকবার':'same name more than once','একই ফোন একাধিকবার':'same phone more than once'});
 for(const[k,v]of Object.entries(EN))if(/[।?]$/.test(k))EN[k.slice(0,-1)]??=String(v).replace(/[.?]$/,'');
 })();
+</script>
+<style>
+.hmchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+button.hmchip{border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font:inherit;border-radius:999px;padding:6px 12px;cursor:pointer}
+button.hmchip.on{background:#006f50;border-color:#006f50;color:#fff}
+.hmbar{height:9px;border-radius:9px;background:rgba(128,128,128,.22);overflow:hidden;margin:3px 0 10px}.hmbar i{display:block;height:100%;background:#1b8a5a}.hmbar i.over{background:#d9483b}
+.hmline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.hmchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.hmchips>*{flex:0 0 auto}}
+.hmcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;align-items:start}
+.hmf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}
+</style>
+<script>
+/* ===== v4.3: family expense and household manager (kept apart from the business accounts) ===== */
+(()=>{
+const R=c=>Object.values(D.items[c]||{}).filter(r=>!r.del),n=v=>+v||0,money=v=>Math.round(n(v)*100)/100,sum=(a,f=x=>x.amt)=>money(a.reduce((s,x)=>s+n(f(x)),0));
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),at=s=>new Date(s+'T00:00');
+const plus=(s,k)=>{const d=at(s);d.setDate(d.getDate()+k);return iso(d)};
+const plusM=(s,m)=>{const d=at(s),x=new Date(d.getFullYear(),d.getMonth()+m,1),last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(d.getDate(),last));return iso(x)};
+const T=(k,l,r)=>[k,l,'text',r?1:0],N=(k,l,r)=>[k,l,'number',r?1:0],S=(k,l,o)=>[k,l,'sel',0,o];
+const opt=(a,v)=>a.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const stat=(l,v)=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`;
+
+const CATS=['বাজার ও খাবার','বাসা ভাড়া','বিদ্যুৎ','গ্যাস','পানি','ইন্টারনেট ও মোবাইল','যাতায়াত','শিক্ষা','চিকিৎসা','পোশাক','গৃহকর্মী ও ড্রাইভার','বাচ্চা','বাবা-মা ও আত্মীয়','দাওয়াত ও উপহার','ঈদ ও উৎসব','দান ও যাকাত','বিনোদন ও ভ্রমণ','বাসার মেরামত','গাড়ি ও বাইক','কিস্তি ও ঋণ','সঞ্চয় ও বিনিয়োগ','অন্যান্য'];
+const SRC=['বেতন','ব্যবসা থেকে','বাড়ি ভাড়া','ফ্রিল্যান্স','উপহার','অন্যান্য'],PM=['ক্যাশ','bKash','Nagad','Rocket','ব্যাংক','কার্ড'];
+const FREQ=['দৈনিক','সাপ্তাহিক','মাসিক','তিন মাস অন্তর','ছয় মাস অন্তর','বাৎসরিক'],PER=['দৈনিক','সাপ্তাহিক','মাসিক','বাৎসরিক'];
+const LT=['ধার দিয়েছি','ধার নিয়েছি'],who=[''];
+const M={
+famexp:['ফ্যামিলি খরচ',[['date','তারিখ','date',1],S('cat','খরচের ধরন',CATS),T('item','কিসের খরচ'),N('amt','টাকা',1),S('who','কে খরচ করল',who),S('pm','কোন মাধ্যমে',PM),T('note','নোট')]],
+faminc:['ফ্যামিলি আয়',[['date','তারিখ','date',1],S('src','আয়ের উৎস',SRC),S('who','কার আয়',who),N('amt','টাকা',1),T('note','নোট')]],
+fambill:['নিয়মিত খরচ ও বিল',[T('name','নাম',1),S('cat','খরচের ধরন',CATS),N('amt','টাকা'),S('freq','কত দিন পর পর',FREQ),['next','পরের তারিখ','dateo'],T('note','নোট'),S('st','অবস্থা',['চালু','বন্ধ'])]],
+fambud:['ফ্যামিলি বাজেট',[S('cat','খরচের ধরন',CATS),S('per','মেয়াদ',PER),N('amt','বাজেট টাকা',1)]],
+fambazar:['বাজার ফর্দ',[T('name','জিনিস',1),T('qty','পরিমাণ'),N('amt','আনুমানিক দাম'),S('st','অবস্থা',['বাকি','কেনা হয়েছে'])]],
+fammem:['পরিবারের সদস্য',[T('name','নাম',1),T('rel','সম্পর্ক'),['dob','জন্ম তারিখ','dateo'],T('phone','ফোন'),N('allow','মাসিক হাতখরচ')]],
+famloan:['ধার-দেনা',[S('type','ধরন',LT),T('name','কার সাথে',1),N('amt','টাকা',1),N('back','ফেরত হয়েছে'),['date','তারিখ','date',1],['due','ফেরতের তারিখ','dateo'],T('note','নোট')]],
+famsave:['সঞ্চয় ও লক্ষ্য',[T('name','কিসের জন্য',1),N('target','লক্ষ্য টাকা',1),N('saved','জমা হয়েছে'),N('monthly','মাসে জমা'),['due','কবের মধ্যে','dateo'],T('note','নোট')]]};
+for(const[k,[l,f]]of Object.entries(M)){MODS[k]={l,f};if(!KEYS.includes(k))KEYS.push(k);D.items[k]??={}}
+Object.assign(LISTS,{'famexp.cat':'ফ্যামিলি খরচের ধরন','faminc.src':'ফ্যামিলি আয়ের উৎস'});
+for(const k of['allow','back','target','saved','monthly'])if(!MONEY.includes(k))MONEY.push(k);
+colN('famexp','date','cat','item','amt','who','pm');colN('faminc','date','src','who','amt');colN('fambill','name','cat','amt','freq','next','st');colN('fambud','cat','per','amt');colN('fambazar','name','qty','amt','st');colN('fammem','name','rel','dob','phone');colN('famloan','type','name','amt','back','due');colN('famsave','name','target','saved','monthly','due');
+/* bill and budget categories follow the same editable list as expenses */
+const cats=()=>(FD('famexp','cat')[4]||CATS).filter(Boolean),srcs=()=>(FD('faminc','src')[4]||SRC).filter(Boolean);
+const people=()=>{const a=['',...new Set(R('fammem').map(m=>m.name))];who.splice(0,who.length,...a);return a};
+const syncLists=()=>{people();for(const m of['fambill','fambud']){const a=FD(m,'cat')[4];a.splice(0,a.length,...cats())}};
+
+/* ---- periods: week runs Saturday to Friday ---- */
+const range=(p,d)=>{const x=at(d);if(p==='দৈনিক')return[d,d];if(p==='সাপ্তাহিক'){const s=plus(d,-((x.getDay()+1)%7));return[s,plus(s,6)]}
+ if(p==='মাসিক')return[iso(new Date(x.getFullYear(),x.getMonth(),1)),iso(new Date(x.getFullYear(),x.getMonth()+1,0))];return[x.getFullYear()+'-01-01',x.getFullYear()+'-12-31']};
+const within=(c,[a,b])=>R(c).filter(r=>r.date>=a&&r.date<=b);
+const monthly=b=>n(b.amt)*({'দৈনিক':new Date(at(today()).getFullYear(),at(today()).getMonth()+1,0).getDate(),'সাপ্তাহিক':52/12,'মাসিক':1,'তিন মাস অন্তর':1/3,'ছয় মাস অন্তর':1/6,'বাৎসরিক':1/12}[b.per||b.freq]??1);
+const step=(d,f)=>f==='দৈনিক'?plus(d,1):f==='সাপ্তাহিক'?plus(d,7):plusM(d,{'তিন মাস অন্তর':3,'ছয় মাস অন্তর':6,'বাৎসরিক':12}[f]||1);
+const dueBills=(k=7)=>R('fambill').filter(b=>b.st!=='বন্ধ'&&b.next&&b.next<=plus(today(),k)).sort((a,b)=>a.next.localeCompare(b.next));
+const byKey=(L,k)=>Object.entries(L.reduce((o,x)=>(o[x[k]||'—']=money((o[x[k]||'—']||0)+n(x.amt)),o),{})).sort((a,b)=>b[1]-a[1]);
+const bars=(pairs,max)=>pairs.map(([k,v])=>`<div class=hmline><span>${esc(k)}</span><b>${fmt(v)}</b></div><div class=hmbar><i style="width:${max?Math.round(v/max*100):0}%"></i></div>`).join('')||'<p class=sub>কোনো খরচ নেই।</p>';
+const budgetRows=(d)=>R('fambud').map(b=>{const used=sum(within('famexp',range(b.per||'মাসিক',d)).filter(e=>e.cat===b.cat)),pc=n(b.amt)?Math.round(used/n(b.amt)*100):0;return`<div class=hmline><span>${esc(b.cat)} <small>(${esc(b.per||'মাসিক')})</small></span><b class="${used>n(b.amt)?'bad':''}">${fmt(used)} / ${fmt(n(b.amt))}</b></div><div class=hmbar><i class="${used>n(b.amt)?'over':''}" style="width:${Math.min(100,pc)}%"></i></div>`}).join('');
+const billCard=b=>`<div class=hmline style="margin:8px 0"><span><b>${esc(b.name)}</b><br><small class="${b.next<today()?'bad':''}">${esc(b.next)} · ${esc(b.freq||'মাসিক')} · ${fmt(n(b.amt))}</small></span><button class=btn data-hm=paybill data-i="${esc(b.id)}">পরিশোধ করেছি</button></div>`;
+
+/* ---- dashboard ---- */
+V.famdash=()=>{syncLists();const t=today(),sp=p=>sum(within('famexp',range(p,t))),inc=sum(within('faminc',range('মাসিক',t))),exp=sp('মাসিক'),m=within('famexp',range('মাসিক',t)),cat=byKey(m,'cat'),due=dueBills(),bud=budgetRows(t);
+ const owe=sum(R('famloan').filter(l=>l.type===LT[1]),l=>Math.max(0,n(l.amt)-n(l.back))),lent=sum(R('famloan').filter(l=>l.type===LT[0]),l=>Math.max(0,n(l.amt)-n(l.back)));
+ return`<h2>ফ্যামিলি ড্যাশবোর্ড</h2><p class=sub>সংসারের হিসাব ব্যবসার হিসাব থেকে আলাদা রাখা হয়।</p><div class=grid>${stat('আজকের খরচ',fmt(sp('দৈনিক')))}${stat('এই সপ্তাহের খরচ',fmt(sp('সাপ্তাহিক')))}${stat('এই মাসের খরচ',fmt(exp))}${stat('এই বছরের খরচ',fmt(sp('বাৎসরিক')))}${stat('এই মাসের আয়',fmt(inc))}${stat('এই মাসে হাতে থাকল',fmt(money(inc-exp)))}${stat('মাসের নিয়মিত খরচ (আনুমানিক)',fmt(money(sum(R('fambill').filter(b=>b.st!=='বন্ধ'),monthly))))}${stat('ধার দিয়েছি, পাব',fmt(lent))}${stat('ধার নিয়েছি, দিতে হবে',fmt(owe))}${stat('মোট সঞ্চয়',fmt(sum(R('famsave'),s=>s.saved)))}</div>
+ <div class=bar><button class=btn data-v=famexp>+ আজকের খরচ</button> <button class="btn alt" data-v=fambazar>বাজার ফর্দ</button> <button class="btn alt" data-v=famrep>রিপোর্ট</button></div>
+ <div class=hmcols><div class=card><b>সামনের ৭ দিনের বিল</b>${due.map(billCard).join('')||'<p class=sub>কোনো বিল বাকি নেই।</p>'}</div><div class=card><b>এই মাসে কোথায় গেল</b><div style="margin-top:8px">${bars(cat,cat[0]?.[1])}</div></div>${bud?`<div class=card><b>বাজেটের অবস্থা</b><div style="margin-top:8px">${bud}</div></div>`:''}</div>`};
+
+/* ---- daily expense entry ---- */
+let q={cat:CATS[0],date:'',pm:PM[0],who:''};
+V.famexp=()=>{syncLists();if(!cats().includes(q.cat))q.cat=cats()[0];const d=q.date||today(),L=R('famexp').filter(e=>e.date===d);
+ return`<div class=card><b>দ্রুত খরচ লিখুন</b><div class=hmchips>${cats().map(c=>`<button class="hmchip ${c===q.cat?'on':''}" data-hm=cat data-i="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class=hmf><div><label>তারিখ</label><input type=date data-hmq=date value="${esc(d)}"></div><div><label>টাকা</label><input id=hm_amt type=number min=0 inputmode=decimal></div><div><label>কিসের খরচ</label><input id=hm_item></div><div><label>কে খরচ করল</label><select data-hmq=who>${opt(people(),q.who)}</select></div><div><label>কোন মাধ্যমে</label><select data-hmq=pm>${opt(PM,q.pm)}</select></div></div><div class=bar><button class=btn data-hm=add>খরচ যোগ করুন</button></div><p class=hmline><span><span>এই দিনের মোট</span> (${esc(d)})</span><b>${fmt(sum(L))}</b></p></div>`+mod('famexp')};
+V.faminc=()=>{syncLists();return`<div class=grid>${stat('এই মাসের আয়',fmt(sum(within('faminc',range('মাসিক',today())))))}${stat('এই বছরের আয়',fmt(sum(within('faminc',range('বাৎসরিক',today())))))}</div><p class=sub>ব্যবসা থেকে সংসারের জন্য টাকা নিলে ব্যবসার হিসাবে "মালিকের উত্তোলন" আলাদা করে লিখবেন।</p>`+mod('faminc')};
+
+/* ---- regular bills ---- */
+const PRE=[['বাসা ভাড়া','বাসা ভাড়া','মাসিক'],['বিদ্যুৎ বিল','বিদ্যুৎ','মাসিক'],['গ্যাস বিল','গ্যাস','মাসিক'],['পানির বিল','পানি','মাসিক'],['ইন্টারনেট বিল','ইন্টারনেট ও মোবাইল','মাসিক'],['স্কুল ফি','শিক্ষা','মাসিক'],['গৃহকর্মীর বেতন','গৃহকর্মী ও ড্রাইভার','মাসিক'],['দুধ','বাজার ও খাবার','দৈনিক'],['সাপ্তাহিক বাজার','বাজার ও খাবার','সাপ্তাহিক'],['সার্ভিস চার্জ','বাসা ভাড়া','মাসিক'],['বীমা প্রিমিয়াম','সঞ্চয় ও বিনিয়োগ','বাৎসরিক'],['যাকাত','দান ও যাকাত','বাৎসরিক']];
+V.fambill=()=>{syncLists();const have=new Set(R('fambill').map(b=>b.name)),due=dueBills(30);
+ return`<div class=card><b>চেনা বিল এক চাপে যোগ করুন</b><div class=hmchips>${PRE.map(([nm],i)=>have.has(nm)?'':`<button class=hmchip data-hm=preset data-i=${i}>+ ${nm}</button>`).join('')}</div><small>যোগ করার পর টাকার পরিমাণ আর তারিখ বসিয়ে নিন।</small></div>${due.length?`<div class=card><b>৩০ দিনের মধ্যে দিতে হবে</b>${due.map(billCard).join('')}</div>`:''}`+mod('fambill')};
+V.fambud=()=>{syncLists();const b=budgetRows(today());return`${b?`<div class=card><b>বাজেটের অবস্থা</b><div style="margin-top:8px">${b}</div></div>`:''}`+mod('fambud')};
+
+/* ---- shopping list ---- */
+V.fambazar=()=>{syncLists();const L=R('fambazar'),todo=L.filter(x=>x.st!=='কেনা হয়েছে'),done=L.filter(x=>x.st==='কেনা হয়েছে');
+ const row=x=>`<div class=hmline style="margin:6px 0"><label class=ck><input type=checkbox data-hmb="${esc(x.id)}" ${x.st==='কেনা হয়েছে'?'checked':''} style="width:auto"> <span>${esc(x.name)}</span> <small>${esc(x.qty||'')}</small></label><span><input type=number data-hmp="${esc(x.id)}" value="${esc(x.amt||'')}" placeholder="দাম" style="width:100px"> <button class="btn alt xs" data-hm=bdel data-i="${esc(x.id)}">✕</button></span></div>`;
+ return`<h2>বাজার ফর্দ</h2><div class=card><div class=hmf><div><label>জিনিস</label><input id=bz_n></div><div><label>পরিমাণ</label><input id=bz_q></div><div><label>আনুমানিক দাম</label><input id=bz_a type=number min=0></div></div><div class=bar><button class=btn data-hm=badd>ফর্দে যোগ</button></div></div>
+ <div class=hmcols><div class=card><b>কিনতে হবে</b> <span class="pill i">${todo.length}</span>${todo.map(row).join('')||'<p class=sub>ফর্দ খালি।</p>'}<p class=hmline><span>আনুমানিক মোট</span><b>${fmt(sum(todo))}</b></p></div><div class=card><b>কেনা হয়েছে</b>${done.map(row).join('')||'<p class=sub>এখনো কিছু কেনা হয়নি।</p>'}<p class=hmline><span>মোট</span><b>${fmt(sum(done))}</b></p>${done.length?`<div class=bar><button class=btn data-hm=bsave>খরচ হিসেবে তুলুন</button></div>`:''}</div></div>
+ <div class=bar><a class="btn alt" target=_blank rel=noopener href="https://wa.me/?text=${encodeURIComponent('বাজার ফর্দ\n'+todo.map((x,i)=>`${i+1}. ${x.name} ${x.qty||''}`).join('\n'))}">ফর্দ WhatsApp-এ পাঠান</a></div>`};
+
+/* ---- members, loans, savings ---- */
+V.fammem=()=>{syncLists();const m=range('মাসিক',today()),spent=within('famexp',m);const L=R('fammem');
+ return`${L.length?`<div class=grid>${L.map(p=>{const s=sum(spent.filter(e=>e.who===p.name));return stat(esc(p.name)+(n(p.allow)?` · <span>হাতখরচ</span> ${fmt(n(p.allow))}`:''),fmt(s))}).join('')}</div><p class=sub>উপরে প্রতি সদস্যের এই মাসের খরচ।</p>`:''}`+mod('fammem')};
+(EX.famloan??=[]).push(['ফেরত',r=>n(r.amt)>n(r.back)?`<button class="btn alt" data-hm=loan data-i="${esc(r.id)}">ফেরত লিখুন</button>`:'✓']);
+(EX.famsave??=[]).push(['জমা',r=>`<button class="btn alt" data-hm=save data-i="${esc(r.id)}">জমা দিন</button> <small>${n(r.target)?Math.min(100,Math.round(n(r.saved)/n(r.target)*100)):0}%</small>`]);
+V.famloan=()=>mod('famloan');
+V.famsave=()=>{const L=R('famsave');return`<div class=hmcols>${L.map(s=>{const pc=n(s.target)?Math.min(100,Math.round(n(s.saved)/n(s.target)*100)):0,left=Math.max(0,n(s.target)-n(s.saved));return`<div class=card><div class=hmline><b>${esc(s.name)}</b><span>${pc}%</span></div><div class=hmbar><i style="width:${pc}%"></i></div><small>${fmt(n(s.saved))} / ${fmt(n(s.target))}${left&&n(s.monthly)?` · <span>আর</span> ${Math.ceil(left/n(s.monthly))} <span>মাস লাগবে</span>`:''}</small></div>`}).join('')}</div>`+mod('famsave')};
+
+/* ---- reports ---- */
+let rp='মাসিক',rd='';
+const shift=(p,d,k)=>p==='দৈনিক'?plus(d,k):p==='সাপ্তাহিক'?plus(d,7*k):plusM(range('মাসিক',d)[0],p==='মাসিক'?k:12*k);
+const repText=()=>{const d=rd||today(),r=range(rp,d),e=within('famexp',r),i=within('faminc',r);return[`ফ্যামিলি হিসাব (${rp})`,r[0]===r[1]?r[0]:r[0]+' → '+r[1],'',`আয়: ${fmt(sum(i))}`,`খরচ: ${fmt(sum(e))}`,`বাকি থাকল: ${fmt(money(sum(i)-sum(e)))}`,'',...byKey(e,'cat').map(([k,v])=>`${k}: ${fmt(v)}`)].join('\n')};
+V.famrep=()=>{const d=rd||today(),r=range(rp,d),e=within('famexp',r),i=within('faminc',r),cat=byKey(e,'cat'),mem=byKey(e,'who'),pm=byKey(e,'pm'),y=d.slice(0,4);
+ const months=Array.from({length:12},(_,m)=>{const k=y+'-'+String(m+1).padStart(2,'0');return[k,sum(R('faminc').filter(x=>String(x.date).startsWith(k))),sum(R('famexp').filter(x=>String(x.date).startsWith(k)))]});
+ return`<h2>ফ্যামিলি রিপোর্ট</h2><div class=card><div class=hmchips>${PER.map(p=>`<button class="hmchip ${p===rp?'on':''}" data-hm=per data-i="${p}">${p}</button>`).join('')}</div><div class=bar><button class="btn alt" data-hm=prev>◀ আগের</button> <input type=date data-hmq=rd value="${esc(d)}" style="width:auto"> <button class="btn alt" data-hm=next>পরের ▶</button></div><b>${esc(r[0])}${r[0]===r[1]?'':' → '+esc(r[1])}</b></div>
+ <div class=grid>${stat('আয়',fmt(sum(i)))}${stat('খরচ',fmt(sum(e)))}${stat('বাকি থাকল',fmt(money(sum(i)-sum(e))))}${stat('খরচের এন্ট্রি',e.length)}</div>
+ <div class=hmcols><div class=card><b>ধরন অনুযায়ী</b><div style="margin-top:8px">${bars(cat,cat[0]?.[1])}</div></div><div class=card><b>সদস্য অনুযায়ী</b><div style="margin-top:8px">${bars(mem,mem[0]?.[1])}</div></div><div class=card><b>মাধ্যম অনুযায়ী</b><div style="margin-top:8px">${bars(pm,pm[0]?.[1])}</div></div></div>
+ <div class="card wrap"><b>${y} <span>সালের মাস অনুযায়ী</span></b><table><tr><th>মাস</th><th>আয়</th><th>খরচ</th><th>বাকি থাকল</th></tr>${months.map(([k,a,b])=>`<tr><td>${k}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${fmt(money(a-b))}</td></tr>`).join('')}<tr><th>মোট</th><th>${fmt(sum(months,m=>m[1]))}</th><th>${fmt(sum(months,m=>m[2]))}</th><th>${fmt(money(sum(months,m=>m[1])-sum(months,m=>m[2])))}</th></tr></table></div>
+ <div class=bar><button class=btn data-hm=print>প্রিন্ট / PDF</button> <a class="btn alt" target=_blank rel=noopener href="https://wa.me/?text=${encodeURIComponent(repText())}">WhatsApp-এ পাঠান</a> <button class="btn alt" data-hm=csv>Excel (CSV) নামান</button></div>`};
+
+/* ---- reminders ---- */
+const mine=()=>!SES||SES.role==='admin';
+(window.__calExtra??=[]).push(f=>{if(!mine())return;R('fambill').filter(b=>b.st!=='বন্ধ').forEach(b=>f(b.next,'🏠',b.name,'fambill'));R('famloan').filter(l=>n(l.amt)>n(l.back)).forEach(l=>f(l.due,'🤝',l.name+' ('+l.type+')','famloan'));
+ R('fammem').filter(m=>m.dob).forEach(m=>{const y=today().slice(0,4),md=m.dob.slice(5);f(y+'-'+md,'🎂',m.name+' এর জন্মদিন','fammem')})});
+
+/* ---- events ---- */
+const val=id=>document.getElementById(id)?.value.trim()||'';
+const addExp=o=>put('famexp',{date:today(),cat:'অন্যান্য',item:'',who:'',pm:PM[0],note:'',...o});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+ if(d.hmq){if(d.hmq==='rd'){rd=t.value;render()}else{q[d.hmq]=t.value;if(d.hmq==='date')render()}}
+ else if(d.hmb){const x=D.items.fambazar[d.hmb];put('fambazar',{...x,st:t.checked?'কেনা হয়েছে':'বাকি'});render()}
+ else if(d.hmp){const x=D.items.fambazar[d.hmp];put('fambazar',{...x,amt:Math.max(0,n(t.value))});render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='famexp'&&(e.target.id==='hm_amt'||e.target.id==='hm_item')){e.preventDefault();document.querySelector('[data-hm=add]')?.click()}});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-hm]');if(!b)return;const a=b.dataset.hm,i=b.dataset.i;
+ if(a==='cat'){q.cat=i;document.querySelectorAll('[data-hm=cat]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('hm_amt')?.focus()}
+ else if(a==='add'){const amt=money(val('hm_amt'));if(amt<=0)return alert('টাকার পরিমাণ লিখুন।');addExp({date:q.date||today(),cat:q.cat,item:val('hm_item'),amt,who:q.who,pm:q.pm});render()}
+ else if(a==='preset'){const[name,cat,freq]=PRE[+i];put('fambill',{name,cat,freq,amt:0,next:today(),note:'',st:'চালু'});render()}
+ else if(a==='paybill'){const x=D.items.fambill[i],s=prompt(x.name+' — কত টাকা দিলেন?',n(x.amt)||'');if(s===null)return;const amt=money(s);if(amt<=0)return alert('টাকার পরিমাণ লিখুন।');addExp({cat:x.cat,item:x.name,amt});
+  let next=step(x.next||today(),x.freq);put('fambill',{...x,next,amt:n(x.amt)||amt,last:today()});render()}
+ else if(a==='badd'){const name=val('bz_n');if(!name)return alert('জিনিসের নাম লিখুন।');put('fambazar',{name,qty:val('bz_q'),amt:n(val('bz_a')),st:'বাকি'});render()}
+ else if(a==='bdel'){rm('fambazar',i);render()}
+ else if(a==='bsave'){const done=R('fambazar').filter(x=>x.st==='কেনা হয়েছে'),amt=sum(done);if(amt<=0)return alert('কেনা জিনিসের দাম বসান।');if(!confirm(`${done.length}টি জিনিস, মোট ${fmt(amt)} আজকের খরচে উঠবে।`))return;
+  addExp({cat:CATS[0],item:done.map(x=>x.name).join(', ').slice(0,160),amt});done.forEach(x=>rm('fambazar',x.id));render()}
+ else if(a==='loan'){const x=D.items.famloan[i],left=money(n(x.amt)-n(x.back)),s=prompt('কত টাকা ফেরত হলো?',left);if(s===null)return;const amt=money(s);if(amt<=0||amt>left)return alert('বাকির মধ্যে সঠিক পরিমাণ দিন।');put('famloan',{...x,back:money(n(x.back)+amt)});render()}
+ else if(a==='save'){const x=D.items.famsave[i],s=prompt('কত টাকা জমা দিলেন?',n(x.monthly)||'');if(s===null)return;const amt=money(s);if(amt<=0)return alert('টাকার পরিমাণ লিখুন।');put('famsave',{...x,saved:money(n(x.saved)+amt)});render()}
+ else if(a==='per'){rp=i;render()}
+ else if(a==='prev'||a==='next'){rd=shift(rp,rd||today(),a==='prev'?-1:1);render()}
+ else if(a==='print')window.__print('Family report',`<pre style="white-space:pre-wrap;font:inherit;font-size:15px">${esc(repText())}</pre>`);
+ else if(a==='csv'){const r=range(rp,rd||today()),cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['তারিখ','ধরন','বিবরণ','টাকা','সদস্য','মাধ্যম'],...within('famexp',r).sort((x,y)=>x.date.localeCompare(y.date)).map(x=>[x.date,x.cat,x.item,x.amt,x.who,x.pm])];
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(w=>w.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));l.download='family-'+r[0]+'.csv';document.body.appendChild(l);l.click();l.remove()}});
+
+const VIEWS=[['famdash','🏠','ফ্যামিলি ড্যাশবোর্ড'],['famexp','💸','দৈনিক খরচ'],['faminc','💰','ফ্যামিলি আয়'],['fambill','📅','নিয়মিত বিল'],['fambud','🎯','ফ্যামিলি বাজেট'],['fambazar','🛒','বাজার ফর্দ'],['famrep','📈','ফ্যামিলি রিপোর্ট'],['fammem','👨‍👩‍👧','সদস্য'],['famloan','🤝','ধার-দেনা'],['famsave','🐖','সঞ্চয় ও লক্ষ্য']];
+for(const[v]of VIEWS)if(!OPDENY.includes(v))OPDENY.push(v);
+const nav=window.NAVALL||NAVG;if(!nav.some(g=>g[0]==='ফ্যামিলি')){const i=nav.findIndex(g=>g[0]==='সিস্টেম');nav.splice(i<0?nav.length:i,0,['ফ্যামিলি',VIEWS.map(x=>[...x])])}
+applyCfg();render();
+Object.assign(EN,{"বাজার ও খাবার": "Groceries and food", "বাসা ভাড়া": "House rent", "বিদ্যুৎ": "Electricity", "গ্যাস": "Gas", "পানি": "Water", "ইন্টারনেট ও মোবাইল": "Internet and mobile", "চিকিৎসা": "Medical", "গৃহকর্মী ও ড্রাইভার": "House help and driver", "বাচ্চা": "Children", "বাবা-মা ও আত্মীয়": "Parents and relatives", "দাওয়াত ও উপহার": "Invitations and gifts", "ঈদ ও উৎসব": "Eid and festivals", "দান ও যাকাত": "Charity and zakat", "বিনোদন ও ভ্রমণ": "Entertainment and travel", "বাসার মেরামত": "Home repairs", "গাড়ি ও বাইক": "Car and bike", "কিস্তি ও ঋণ": "Instalments and loans", "সঞ্চয় ও বিনিয়োগ": "Savings and investment", "ব্যবসা থেকে": "From business", "বাড়ি ভাড়া": "Property rent", "ফ্রিল্যান্স": "Freelance", "উপহার": "Gift", "দৈনিক": "Daily", "সাপ্তাহিক": "Weekly", "তিন মাস অন্তর": "Every three months", "ছয় মাস অন্তর": "Every six months", "বাৎসরিক": "Yearly", "ধার দিয়েছি": "Lent", "ধার নিয়েছি": "Borrowed", "ফ্যামিলি খরচ": "Family expenses", "খরচের ধরন": "Expense type", "কিসের খরচ": "Spent on", "কে খরচ করল": "Who spent", "ফ্যামিলি আয়": "Family income", "আয়ের উৎস": "Income source", "কার আয়": "Whose income", "নিয়মিত খরচ ও বিল": "Regular expenses and bills", "কত দিন পর পর": "How often", "পরের তারিখ": "Next date", "ফ্যামিলি বাজেট": "Family budget", "বাজেট টাকা": "Budget amount", "বাজার ফর্দ": "Shopping list", "জিনিস": "Item", "কেনা হয়েছে": "Bought", "পরিবারের সদস্য": "Family members", "মাসিক হাতখরচ": "Monthly pocket money", "ধার-দেনা": "Loans and dues", "কার সাথে": "With whom", "ফেরত হয়েছে": "Returned", "সঞ্চয় ও লক্ষ্য": "Savings and goals", "কিসের জন্য": "Saving for", "লক্ষ্য টাকা": "Target amount", "জমা হয়েছে": "Saved so far", "মাসে জমা": "Monthly deposit", "ফ্যামিলি খরচের ধরন": "Family expense types", "ফ্যামিলি আয়ের উৎস": "Family income sources", "কোনো খরচ নেই": "No expenses", "পরিশোধ করেছি": "Paid", "ফ্যামিলি ড্যাশবোর্ড": "Family dashboard", "সংসারের হিসাব ব্যবসার হিসাব থেকে আলাদা রাখা হয়": "Household accounts are kept separate from the business accounts", "আজকের খরচ": "Today's expenses", "এই সপ্তাহের খরচ": "This week's expenses", "এই মাসের খরচ": "This month's expenses", "এই বছরের খরচ": "This year's expenses", "এই মাসে হাতে থাকল": "Left this month", "মাসের নিয়মিত খরচ (আনুমানিক": "Regular expenses per month (estimate", "ধার দিয়েছি, পাব": "Lent, to receive", "ধার নিয়েছি, দিতে হবে": "Borrowed, to repay", "মোট সঞ্চয়": "Total savings", "সামনের ৭ দিনের বিল": "Bills in the next 7 days", "কোনো বিল বাকি নেই": "No bills due", "এই মাসে কোথায় গেল": "Where this month's money went", "বাজেটের অবস্থা": "Budget status", "দ্রুত খরচ লিখুন": "Quick expense entry", "খরচ যোগ করুন": "Add expense", "এই দিনের মোট": "Total for this day", "এই বছরের আয়": "This year's income", "ব্যবসা থেকে সংসারের জন্য টাকা নিলে ব্যবসার হিসাবে \"মালিকের উত্তোলন\" আলাদা করে লিখবেন": "If you take money from the business for the household, record it separately as owner's drawing in the business accounts", "বিদ্যুৎ বিল": "Electricity bill", "গ্যাস বিল": "Gas bill", "পানির বিল": "Water bill", "ইন্টারনেট বিল": "Internet bill", "স্কুল ফি": "School fees", "গৃহকর্মীর বেতন": "House help salary", "দুধ": "Milk", "সাপ্তাহিক বাজার": "Weekly shopping", "বীমা প্রিমিয়াম": "Insurance premium", "যাকাত": "Zakat", "চেনা বিল এক চাপে যোগ করুন": "Add common bills with one tap", "যোগ করার পর টাকার পরিমাণ আর তারিখ বসিয়ে নিন": "After adding, set the amount and date", "৩০ দিনের মধ্যে দিতে হবে": "Due within 30 days", "ফর্দে যোগ": "Add to list", "ফর্দ খালি": "The list is empty", "আনুমানিক মোট": "Estimated total", "এখনো কিছু কেনা হয়নি": "Nothing bought yet", "খরচ হিসেবে তুলুন": "Record as expense", "ফর্দ": "List", "হাতখরচ": "Pocket money", "উপরে প্রতি সদস্যের এই মাসের খরচ": "This month's spending for each member is shown above", "ফেরত লিখুন": "Record return", "জমা দিন": "Deposit", "আর": "and", "মাস লাগবে": "months to go", "ফ্যামিলি হিসাব": "Family accounts", "আয়:": "Income:", "বাকি থাকল:": "Left:", "ফ্যামিলি রিপোর্ট": "Family report", "আগের": "Previous", "পরের": "Next", "বাকি থাকল": "Left over", "খরচের এন্ট্রি": "Expense entries", "ধরন অনুযায়ী": "By type", "সদস্য অনুযায়ী": "By member", "মাধ্যম অনুযায়ী": "By payment method", "সালের মাস অনুযায়ী": "by month", "এর জন্মদিন": "birthday", "টাকার পরিমাণ লিখুন": "Enter an amount", "কত টাকা দিলেন": "how much did you pay", "জিনিসের নাম লিখুন": "Enter the item name", "কেনা জিনিসের দাম বসান": "Enter the price of bought items", "টি জিনিস, মোট": "items, total", "আজকের খরচে উঠবে": "will be added to today's expenses", "কত টাকা ফেরত হলো": "How much was returned", "কত টাকা জমা দিলেন": "How much did you deposit", "সদস্য": "Member", "দৈনিক খরচ": "Daily expenses", "নিয়মিত বিল": "Regular bills", "ফ্যামিলি": "Family"});
+for(const[k,v]of Object.entries(EN))if(/[।?:]$/.test(k))EN[k.slice(0,-1)]??=String(v).replace(/[.?:]$/,'');
+})();
 /* ===== Business OS cloud: sign-in, many businesses, offline-first sync ===== */
 (()=>{
 const URL_='https://vzxmipfczwnkaynhoavm.supabase.co',KEY='sb_publishable_7BUQbXBomj6mVLUWSRb2pA_NiAqA_Hm',SK='bos_cloud';
